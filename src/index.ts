@@ -1,4 +1,4 @@
-const app = require('./app');
-const env = require('./config/env');
+import App from './app';
+import Env from './config/env';
 
-app.listen(env.PORT, () => console.log('Server started on port', env.PORT));
+App.listen(Env.PORT, () => console.log('Server started on port', Env.PORT));

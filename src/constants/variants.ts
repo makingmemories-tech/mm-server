@@ -1,0 +1,3 @@
+const ATTRIBUTE_TYPES = {
+    
+}
