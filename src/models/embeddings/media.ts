@@ -7,6 +7,4 @@ export const MediaSchema = new Schema({
         height: Number,
     },
     isThumbnail: Boolean,
-}, {
-    _id: false,
 });

@@ -1,5 +1,6 @@
 import { model, Schema } from "mongoose";
 import { MODELS } from "../constants/models";
+import { MediaSchema } from "./embeddings/media";
 
 const schema = new Schema({
     name: {
@@ -9,14 +10,7 @@ const schema = new Schema({
     description: {
         type: String,
     },
-    media: [{
-        url: String,
-        dimensions: {
-            width: Number,
-            height: Number,
-        },
-        isThumbnail: Boolean,
-    }],
+    media: [MediaSchema],
 }, {
     timestamps: true,
 });
