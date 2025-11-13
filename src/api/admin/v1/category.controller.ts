@@ -10,7 +10,8 @@ class CategoryController {
             media: {
                 url,
                 dimensions,
-                isThumbnail
+                isThumbnail,
+                key,
             }
         } = req.body || {};
 
@@ -18,6 +19,7 @@ class CategoryController {
             name,
             description,
             [{
+                key,
                 url,
                 dimensions,
                 isThumbnail,
