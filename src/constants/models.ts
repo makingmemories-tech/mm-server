@@ -3,4 +3,6 @@ export const MODELS = {
     CATEGORIES: 'categories',
     PRODUCTS: 'products',
     VARIANTS: 'variants',
+    ATTRIBUTES: 'attributes',
+    ATTRIBUTE_VALUES: 'attribute_values',
 }

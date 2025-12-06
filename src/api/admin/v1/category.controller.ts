@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 
 import CategoryService from '../../../services/v1/category';
+import { Types } from "mongoose";
 
 class CategoryController {
     async createCategory(req: Request, res: Response) {
@@ -32,13 +33,17 @@ class CategoryController {
     }
 
     async updateCategory(req: Request, res: Response) {
+        const categoryId = req.params?.categoryId;
         const {
-            categoryId,
             name,
             description,
             removeMedia,
             addMedia,
         } = req.body || {};
+
+        if (!categoryId || !Types.ObjectId.isValid(categoryId)) return res.status(400).json({
+            message: 'Invalid category ID',
+        });
 
         await CategoryService.updateCategory(
             categoryId,

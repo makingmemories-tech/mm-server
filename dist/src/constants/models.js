@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.MODELS = void 0;
+exports.MODELS = {
+    USERS: 'users',
+    CATEGORIES: 'categories',
+    PRODUCTS: 'products',
+    VARIANTS: 'variants',
+    ATTRIBUTES: 'attributes',
+    ATTRIBUTE_VALUES: 'attribute_values',
+};

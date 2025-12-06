@@ -5,13 +5,6 @@ import { MediaSchema } from './embeddings/media';
 import { PricingSchema } from './embeddings/pricing';
 
 const schema = new Schema({
-    name: {
-        type: String,
-        required: true,
-    },
-    description: {
-        type: String,
-    },
     categoryId: {
         type: Schema.Types.ObjectId,
         ref: MODELS.CATEGORIES,
@@ -20,6 +13,30 @@ const schema = new Schema({
     type: {
         type: String,
         enum: Object.values(PRODUCT_TYPE),
+        required: true,
+    },
+    parentProductId: {
+        type: Schema.Types.ObjectId,
+        ref: MODELS.PRODUCTS,
+    },
+    groupingAttributes: {
+        type: [{
+            type: Schema.Types.ObjectId,
+            ref: MODELS.ATTRIBUTE_VALUES,
+            required: function () {
+                return this.parentProductId !== null && this.parentProductId !== undefined;
+            },
+        }],
+        default: undefined,
+    },
+
+
+    title: {
+        type: String,
+        required: true,
+    },
+    description: {
+        type: String,
         required: true,
     },
     media: [MediaSchema],

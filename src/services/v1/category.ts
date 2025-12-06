@@ -17,14 +17,19 @@ class CategoryService {
         removeMedia?: string[];
         addMedia?: Media[];
     }) {
-        const updatedItems: any = {};
+        const updatedItems: {
+            name?: string;
+            description?: string;
+            removeMedia?: string[];
+            addMedia?: Media[];
+        } = {};
         if (options.name) updatedItems.name = options.name;
         if (options.description) updatedItems.description = options.description;
-        const updatedRemoveMedia = options.removeMedia?.map((value) => new Types.ObjectId(value)) || [];
+        const updatedRemoveMedia = options.removeMedia?.map((value) => new Types.ObjectId(value)) || [];  
         const updatedAddMedia = options.addMedia?.map((value) => ({
             ...value,
             _id: new Types.ObjectId(),
-        }))
+        })) || [];
 
         return await Categories.updateOne(
             { _id: categoryId },

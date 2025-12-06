@@ -8,7 +8,7 @@ export const PricingSchema = new Schema({
     currencyCode: {
         type: String,
     },
-    currency: {
+    currencySymbol: {
         type: String,
     },
 }, {

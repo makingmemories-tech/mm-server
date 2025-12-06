@@ -1,0 +1,62 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const mongoose_1 = require("mongoose");
+const products_1 = __importDefault(require("../../models/products"));
+class ProductService {
+    async createProduct(title, description, categoryId, type, media, priceDetails) {
+        return await (new products_1.default({
+            title,
+            description,
+            categoryId,
+            type,
+            media,
+            priceDetails,
+        }).save());
+    }
+    async updateProduct(productId, options) {
+        const updatedItems = {};
+        if (options.title)
+            updatedItems.title = options.title;
+        if (options.description)
+            updatedItems.description = options.description;
+        if (options.categoryId)
+            updatedItems.categoryId = options.categoryId;
+        if (options.priceDetails)
+            updatedItems.priceDetails = options.priceDetails;
+        const updatedRemoveMedia = options.removeMedia?.map((value) => new mongoose_1.Types.ObjectId(value)) || [];
+        const updatedAddMedia = options.addMedia?.map((value) => ({
+            ...value,
+            _id: new mongoose_1.Types.ObjectId(),
+        }));
+        return await products_1.default.updateOne({ _id: productId }, [
+            {
+                $set: {
+                    ...updatedItems,
+                    media: {
+                        $concatArrays: [
+                            { $filter: { input: "$media", as: "m", cond: { $not: { $in: ["$$m._id", updatedRemoveMedia] } } } },
+                            updatedAddMedia,
+                        ]
+                    }
+                }
+            }
+        ]);
+    }
+    async getProducts(skip = 0, limit = 15) {
+        return await products_1.default.find({}, {
+            title: 1,
+            categoryId: 1,
+            type: 1,
+            media: {
+                $slice: 1,
+            },
+            priceDetails: 1,
+            createdAt: 1,
+            updatedAt: 1,
+        }).skip(skip).limit(limit).lean();
+    }
+}
+exports.default = new ProductService();

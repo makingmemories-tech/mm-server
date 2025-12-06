@@ -1,0 +1,21 @@
+{
+    "version": 2,
+    "name": "ecraze",
+    "builds": [
+        {
+            "src": "dist/src/index.js",
+            "use": "@vercel/node",
+            "config": {
+                "includeFiles": [
+                    "dist/**"
+                ]
+            }
+        }
+    ],
+    "routes": [
+        {
+            "src": "/(.*)",
+            "dest": "dist/src/index.js"
+        }
+    ]
+}

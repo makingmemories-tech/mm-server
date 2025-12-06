@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "nodemon --exec ts-node src/index.ts",
     "prod": "node dist/index.js",
-    "build": "tsc"
+    "build": "tsc",
+    "prepare": "husky",
+    "lint": "eslint . --ext .ts"
   },
   "repository": {
     "type": "git",
@@ -20,16 +22,22 @@
   "homepage": "https://github.com/tripat1803/mm-server#readme",
   "dependencies": {
     "cloudinary": "^2.8.0",
+    "currency-symbol-map": "^5.1.0",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "mongoose": "^8.19.3",
-    "typescript": "^5.9.3"
+    "zod": "^4.1.12"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.1",
     "@tsconfig/node20": "^20.1.6",
     "@types/express": "^5.0.5",
     "@types/node": "^24.10.0",
+    "eslint": "^9.39.1",
+    "husky": "^9.1.7",
     "nodemon": "^3.1.10",
-    "ts-node": "^10.9.2"
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.1"
   }
 }

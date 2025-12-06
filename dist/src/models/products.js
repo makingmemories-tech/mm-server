@@ -1,0 +1,49 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const mongoose_1 = require("mongoose");
+const models_1 = require("../constants/models");
+const products_1 = require("../constants/products");
+const media_1 = require("./embeddings/media");
+const pricing_1 = require("./embeddings/pricing");
+const schema = new mongoose_1.Schema({
+    categoryId: {
+        type: mongoose_1.Schema.Types.ObjectId,
+        ref: models_1.MODELS.CATEGORIES,
+        required: true,
+    },
+    type: {
+        type: String,
+        enum: Object.values(products_1.PRODUCT_TYPE),
+        required: true,
+    },
+    parentProductId: {
+        type: mongoose_1.Schema.Types.ObjectId,
+        ref: models_1.MODELS.PRODUCTS,
+    },
+    groupingAttributes: {
+        type: [{
+                type: mongoose_1.Schema.Types.ObjectId,
+                ref: models_1.MODELS.ATTRIBUTE_VALUES,
+                required: function () {
+                    return this.parentProductId !== null && this.parentProductId !== undefined;
+                },
+            }],
+        default: undefined,
+    },
+    title: {
+        type: String,
+        required: true,
+    },
+    description: {
+        type: String,
+        required: true,
+    },
+    media: [media_1.MediaSchema],
+    priceDetails: {
+        type: pricing_1.PricingSchema,
+        required: true,
+    },
+}, {
+    timestamps: true,
+});
+exports.default = (0, mongoose_1.model)(models_1.MODELS.PRODUCTS, schema);

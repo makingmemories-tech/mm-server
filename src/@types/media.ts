@@ -1,7 +1,8 @@
 export interface Media {
+    _id?: string;
     url: string;
     key: string;
-    dimensions: {
+    dimensions?: {
         width?: number;
         height?: number;
     };
