@@ -16,6 +16,9 @@ const schema = new mongoose_1.default.Schema({
         required: true,
         enum: Object.values(user_1.PROVIDER_TYPES),
     },
+    firebaseUid: {
+        type: String,
+    },
     password: {
         type: String,
         required: function () {
@@ -29,4 +32,5 @@ const schema = new mongoose_1.default.Schema({
 }, {
     timestamps: true,
 });
+schema.index({ providerId: 1 }, { unique: true });
 exports.default = mongoose_1.default.model(models_1.MODELS.USERS, schema);

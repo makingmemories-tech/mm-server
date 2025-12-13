@@ -8,6 +8,7 @@ interface IUser extends Document {
     providerType: string;
     password?: string;
     isAdmin: boolean;
+    firebaseUid?: string;
 }
 
 const schema = new mongoose.Schema<IUser>({
@@ -19,6 +20,9 @@ const schema = new mongoose.Schema<IUser>({
         type: String,
         required: true,
         enum: Object.values(PROVIDER_TYPES),
+    },
+    firebaseUid: {
+        type: String,
     },
     password: {
         type: String,
@@ -33,5 +37,7 @@ const schema = new mongoose.Schema<IUser>({
 }, {
     timestamps: true,
 });
+
+schema.index({ providerId: 1 }, { unique: true });
 
 export default mongoose.model(MODELS.USERS, schema);

@@ -5,4 +5,5 @@ export const MODELS = {
     VARIANTS: 'variants',
     ATTRIBUTES: 'attributes',
     ATTRIBUTE_VALUES: 'attribute_values',
+    REFRESH_TOKENS: 'refresh_tokens',
 }

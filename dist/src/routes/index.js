@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = require("express");
 const index_1 = __importDefault(require("./admin/v1/index"));
+const index_2 = __importDefault(require("./web/v1/index"));
 const router = (0, express_1.Router)();
-router.use(index_1.default);
+router.use(index_1.default, index_2.default);
 exports.default = router;

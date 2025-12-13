@@ -1,0 +1,9 @@
+import { Router } from 'express';
+
+import AuthControllerV1 from '../../../api/admin/v1/auth.controller';
+
+const router = Router();
+
+router.post('/auth/login', AuthControllerV1.loginWithEmail);
+
+export default router;

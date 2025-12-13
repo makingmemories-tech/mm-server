@@ -2,13 +2,19 @@ import express from 'express';
 import { catchAllErrors } from './utils/error';
 import Routes from './routes/index';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
+
 const app = express();
 
 app.use(cors({
-    origin: '*',
+    origin: [
+        'http://localhost:3000',
+    ],
+    credentials: true,
 }));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
+app.use(cookieParser());
 app.use(Routes);
 app.use(catchAllErrors);
 
