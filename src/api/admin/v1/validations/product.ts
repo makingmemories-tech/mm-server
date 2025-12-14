@@ -20,6 +20,15 @@ const CreateProductValidation = z.object({
             height: z.number().optional(),
         }).optional(),
     })),
+    customizations: z.array(z.object({
+        url: z.string(),
+        key: z.string(),
+        isThumbnail: z.boolean().optional(),
+        dimensions: z.object({
+            width: z.number().optional(),
+            height: z.number().optional(),
+        }).optional(),
+    })),
     priceDetails: z.object({
         price: z.number(),
         currencyCode: z.string(),

@@ -40,6 +40,7 @@ const schema = new Schema({
         required: true,
     },
     media: [MediaSchema],
+    customizations: [MediaSchema],
     priceDetails: {
         type: PricingSchema,
         required: true,

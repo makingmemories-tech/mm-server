@@ -16,6 +16,10 @@ const schema = new mongoose_1.default.Schema({
         required: true,
         enum: Object.values(user_1.PROVIDER_TYPES),
     },
+    isProviderVerified: {
+        type: Boolean,
+        default: false,
+    },
     firebaseUid: {
         type: String,
     },

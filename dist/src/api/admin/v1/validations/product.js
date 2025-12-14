@@ -25,6 +25,15 @@ const CreateProductValidation = zod_1.default.object({
             height: zod_1.default.number().optional(),
         }).optional(),
     })),
+    customizations: zod_1.default.array(zod_1.default.object({
+        url: zod_1.default.string(),
+        key: zod_1.default.string(),
+        isThumbnail: zod_1.default.boolean().optional(),
+        dimensions: zod_1.default.object({
+            width: zod_1.default.number().optional(),
+            height: zod_1.default.number().optional(),
+        }).optional(),
+    })),
     priceDetails: zod_1.default.object({
         price: zod_1.default.number(),
         currencyCode: zod_1.default.string(),

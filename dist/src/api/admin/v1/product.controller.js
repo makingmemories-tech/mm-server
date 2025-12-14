@@ -15,14 +15,14 @@ class ProductController {
                 message: validate.error.message,
             });
         }
-        const { title, description, categoryId, type, media, priceDetails, } = validate.data;
+        const { title, description, categoryId, type, media, priceDetails, customizations, } = validate.data;
         const currencySymbol = (0, currency_symbol_map_1.default)(priceDetails.currencyCode);
         if (!currencySymbol) {
             return res.status(400).json({
                 message: 'Invalid currency code',
             });
         }
-        await product_1.default.createProduct(title, description, categoryId, type, media, {
+        await product_1.default.createProduct(title, description, categoryId, type, media, customizations, {
             price: priceDetails.price,
             currencyCode: priceDetails.currencyCode,
             currencySymbol,
@@ -33,7 +33,7 @@ class ProductController {
     }
     async updateProduct(req, res) {
         const productId = req.params?.productId;
-        const { title, description, categoryId, removeMedia, addMedia, priceDetails, } = req.body || {};
+        const { title, description, categoryId, removeMedia, addMedia, priceDetails, addCustomizations, removeCustomizations, } = req.body || {};
         if (!productId || !mongoose_1.Types.ObjectId.isValid(productId))
             return res.status(400).json({
                 message: 'Invalid product ID',
@@ -50,6 +50,8 @@ class ProductController {
                 currencyCode: priceDetails.currencyCode,
                 currencySymbol,
             } : undefined,
+            addCustomizations,
+            removeCustomizations,
         });
         res.status(200).json({
             message: 'Product updated sucessfully',

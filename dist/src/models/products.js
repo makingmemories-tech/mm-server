@@ -39,6 +39,7 @@ const schema = new mongoose_1.Schema({
         required: true,
     },
     media: [media_1.MediaSchema],
+    customizations: [media_1.MediaSchema],
     priceDetails: {
         type: pricing_1.PricingSchema,
         required: true,

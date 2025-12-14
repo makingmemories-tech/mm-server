@@ -4,7 +4,7 @@ import { Pricing } from "../../@types/pricing";
 import Products from "../../models/products";
 
 class ProductService {
-    async createProduct(title: string, description: string, categoryId: string, type: string, media: Media[], priceDetails: Pricing) {
+    async createProduct(title: string, description: string, categoryId: string, type: string, media: Media[], customizations: Media[], priceDetails: Pricing) {
         return await (new Products({
             title,
             description,
@@ -12,6 +12,7 @@ class ProductService {
             type,
             media,
             priceDetails,
+            customizations,
         }).save());
     }
 
@@ -22,6 +23,8 @@ class ProductService {
         priceDetails?: Pricing;
         removeMedia?: string[];
         addMedia?: Media[];
+        addCustomizations?: Media[];
+        removeCustomizations?: string[];
     }) {
         const updatedItems: {
             title?: string;
@@ -42,6 +45,12 @@ class ProductService {
             _id: new Types.ObjectId(),
         }));
 
+        const updatedRemoveCustomizations = options.removeCustomizations?.map((value) => new Types.ObjectId(value)) || [];
+        const updatedAddCustomizations = options.addCustomizations?.map((value) => ({
+            ...value,
+            _id: new Types.ObjectId(),
+        }));
+
         return await Products.updateOne({ _id: productId }, [
             {
                 $set: {
@@ -50,6 +59,12 @@ class ProductService {
                         $concatArrays: [
                             { $filter: { input: "$media", as: "m", cond: { $not: { $in: ["$$m._id", updatedRemoveMedia] } } } },
                             updatedAddMedia,
+                        ]
+                    },
+                    customizations: {
+                        $concatArrays: [
+                            { $filter: { input: "$customizations", as: "c", cond: { $not: { $in: ["$$c._id", updatedRemoveCustomizations] } } } },
+                            updatedAddCustomizations,
                         ]
                     }
                 }

@@ -9,6 +9,7 @@ interface IUser extends Document {
     password?: string;
     isAdmin: boolean;
     firebaseUid?: string;
+    isProviderVerified: boolean;
 }
 
 const schema = new mongoose.Schema<IUser>({
@@ -20,6 +21,10 @@ const schema = new mongoose.Schema<IUser>({
         type: String,
         required: true,
         enum: Object.values(PROVIDER_TYPES),
+    },
+    isProviderVerified: {
+        type: Boolean,
+        default: false,
     },
     firebaseUid: {
         type: String,
