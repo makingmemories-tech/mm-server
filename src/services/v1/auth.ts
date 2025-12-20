@@ -26,6 +26,20 @@ class AuthService {
         return user;
     }
 
+    async getUserByEmailAndProviderType(email: string, providerType: string) {
+        const user = await Users.findOne({ providerId: email, providerType: providerType }).lean();
+        return {
+            _id: user?._id,
+            email: user?.providerId,
+            password: user?.password,
+            isAdmin: user?.isAdmin,
+            firebaseUid: user?.firebaseUid,
+            avatarUrl: user?.avatarUrl,
+            isProviderVerified: user?.isProviderVerified,
+            providerType: user?.providerType,
+        };
+    }
+
     async getUserByEmail(email: string) {
         const user = await Users.findOne({ providerId: email }).lean();
         return {
@@ -36,6 +50,7 @@ class AuthService {
             firebaseUid: user?.firebaseUid,
             avatarUrl: user?.avatarUrl,
             isProviderVerified: user?.isProviderVerified,
+            providerType: user?.providerType,
         };
     }
 
@@ -47,6 +62,9 @@ class AuthService {
             password: user?.password,
             isAdmin: user?.isAdmin,
             firebaseUid: user?.firebaseUid,
+            providerType: user?.providerType,
+            avatarUrl: user?.avatarUrl,
+            isProviderVerified: user?.isProviderVerified,
         };
     }
 }

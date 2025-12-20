@@ -58,6 +58,11 @@ class AuthController {
                 message: 'User invalid',
             });
         }
+        if (user.providerType !== user_1.PROVIDER_TYPES.EMAIL) {
+            return res.status(400).json({
+                message: 'User is not an email user',
+            });
+        }
         const isPasswordValid = await bcrypt_1.default.compare(password, user.password);
         if (!isPasswordValid) {
             return res.status(400).json({
@@ -140,22 +145,22 @@ class AuthController {
                 message: 'Email not found',
             });
         }
+        const providerData = user?.providerData[0];
+        const providerId = providerData?.providerId;
+        const providerType = providerId === 'google.com' ? user_1.PROVIDER_TYPES.GOOGLE : null;
         const existingUser = await auth_1.default.getUserByEmail(email);
         let finalUser = existingUser;
+        if (!providerId) {
+            return res.status(400).json({
+                message: 'Provider ID not found',
+            });
+        }
+        if (!providerType) {
+            return res.status(400).json({
+                message: 'Provider not supported',
+            });
+        }
         if (!existingUser) {
-            const providerData = user?.providerData[0];
-            const providerId = providerData?.providerId;
-            if (!providerId) {
-                return res.status(400).json({
-                    message: 'Provider ID not found',
-                });
-            }
-            const providerType = providerId === 'google.com' ? user_1.PROVIDER_TYPES.GOOGLE : null;
-            if (!providerType) {
-                return res.status(400).json({
-                    message: 'Provider not supported',
-                });
-            }
             const newUser = await auth_1.default.createSocialUser(email, providerType, user.emailVerified, providerData?.photoURL ? {
                 url: providerData?.photoURL,
             } : undefined, user.uid);
@@ -172,7 +177,15 @@ class AuthController {
                 firebaseUid: newUser.firebaseUid,
                 avatarUrl: newUser.avatarUrl,
                 isProviderVerified: newUser.isProviderVerified,
+                providerType: newUser.providerType,
             };
+        }
+        else {
+            if (existingUser.providerType !== providerType) {
+                return res.status(400).json({
+                    message: 'User already exists with a different provider',
+                });
+            }
         }
         if (!finalUser._id) {
             return res.status(400).json({
