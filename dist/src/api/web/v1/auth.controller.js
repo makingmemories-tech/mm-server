@@ -9,6 +9,8 @@ const auth_2 = require("./validations/auth");
 const token_1 = require("../../../utils/token");
 const auth_3 = require("../../../constants/auth");
 const refresh_token_1 = __importDefault(require("../../../services/v1/refresh_token"));
+const firebase_1 = __importDefault(require("../../../services/v1/firebase"));
+const user_1 = require("../../../constants/user");
 class AuthController {
     async signupWithEmail(req, res) {
         const validatedData = auth_2.SignupWithEmailValidation.safeParse(req.body);
@@ -108,6 +110,83 @@ class AuthController {
         });
         res.status(200).json({
             message: 'Access token refreshed successfully',
+            data: {
+                accessToken,
+            },
+        });
+    }
+    async socialLogin(req, res) {
+        const { idToken: token } = req.body;
+        if (!token) {
+            return res.status(400).json({
+                message: 'Token is required',
+            });
+        }
+        const payload = await firebase_1.default.verifyIdToken(token);
+        if (!payload) {
+            return res.status(400).json({
+                message: 'Invalid token',
+            });
+        }
+        const user = await firebase_1.default.getUserByUid(payload.uid);
+        if (!user) {
+            return res.status(400).json({
+                message: 'User not found',
+            });
+        }
+        const email = user.email || user?.providerData[0]?.email;
+        if (!email) {
+            return res.status(400).json({
+                message: 'Email not found',
+            });
+        }
+        const existingUser = await auth_1.default.getUserByEmail(email);
+        let finalUser = existingUser;
+        if (!existingUser) {
+            const providerData = user?.providerData[0];
+            const providerId = providerData?.providerId;
+            if (!providerId) {
+                return res.status(400).json({
+                    message: 'Provider ID not found',
+                });
+            }
+            const providerType = providerId === 'google.com' ? user_1.PROVIDER_TYPES.GOOGLE : null;
+            if (!providerType) {
+                return res.status(400).json({
+                    message: 'Provider not supported',
+                });
+            }
+            const newUser = await auth_1.default.createSocialUser(email, providerType, user.emailVerified, providerData?.photoURL ? {
+                url: providerData?.photoURL,
+            } : undefined, user.uid);
+            if (!newUser._id) {
+                return res.status(400).json({
+                    message: 'Something went wrong',
+                });
+            }
+            finalUser = {
+                _id: newUser._id,
+                email: newUser.providerId,
+                password: newUser.password,
+                isAdmin: newUser.isAdmin,
+                firebaseUid: newUser.firebaseUid,
+                avatarUrl: newUser.avatarUrl,
+                isProviderVerified: newUser.isProviderVerified,
+            };
+        }
+        if (!finalUser._id) {
+            return res.status(400).json({
+                message: 'Something went wrong',
+            });
+        }
+        const { accessToken, refreshToken, } = await (0, token_1.generateAccessRefreshToken)(finalUser._id?.toString(), {
+            _id: finalUser._id?.toString(),
+            email: finalUser.email,
+            isAdmin: finalUser.isAdmin,
+        });
+        res.cookie(auth_3.COOKIE_NAMES.REFRESH_TOKEN, refreshToken, auth_3.REFRESH_TOKEN_COOKIE_OPTIONS);
+        res.status(200).json({
+            message: 'Social login successful',
             data: {
                 accessToken,
             },

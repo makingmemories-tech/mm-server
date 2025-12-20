@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importDefault(require("mongoose"));
 const models_1 = require("../constants/models");
 const user_1 = require("../constants/user");
+const media_1 = require("./embeddings/media");
 const schema = new mongoose_1.default.Schema({
     providerId: {
         type: String,
@@ -28,6 +29,9 @@ const schema = new mongoose_1.default.Schema({
         required: function () {
             return this.providerType === user_1.PROVIDER_TYPES.EMAIL;
         },
+    },
+    avatarUrl: {
+        type: media_1.MediaSchema,
     },
     isAdmin: {
         type: Boolean,

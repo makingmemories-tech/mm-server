@@ -85,6 +85,30 @@ class ProductService {
             updatedAt: 1,
         }).skip(skip).limit(limit).lean();
     }
+
+    async getPaginatedProducts(page = 1, limit = 10) {
+        const response = await Products.paginate({}, {
+            page,
+            limit,
+            lean: true,
+            projection: {
+                title: 1,
+                categoryId: 1,
+                type: 1,
+                media: {
+                    $slice: 1,
+                },
+                priceDetails: 1,
+                createdAt: 1,
+                updatedAt: 1,
+            },
+        });
+        return response;
+    }
+
+    async getProductDetails(productId: string) {
+        return await Products.findOne({ _id: productId }).lean();
+    }
 }
 
 export default new ProductService();

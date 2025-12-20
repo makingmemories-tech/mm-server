@@ -16,6 +16,16 @@ class AuthService {
         })).save();
         return user;
     }
+    async createSocialUser(email, providerType, isProviderVerified, avatarUrl, firebaseUid) {
+        const user = await (new users_1.default({
+            providerId: email,
+            providerType: providerType,
+            isProviderVerified,
+            avatarUrl,
+            firebaseUid,
+        })).save();
+        return user;
+    }
     async getUserByEmail(email) {
         const user = await users_1.default.findOne({ providerId: email }).lean();
         return {
@@ -24,6 +34,8 @@ class AuthService {
             password: user?.password,
             isAdmin: user?.isAdmin,
             firebaseUid: user?.firebaseUid,
+            avatarUrl: user?.avatarUrl,
+            isProviderVerified: user?.isProviderVerified,
         };
     }
     async getUserById(id) {

@@ -1,8 +1,36 @@
-import { model, Schema } from 'mongoose';
+import { model, PaginateModel, Schema } from 'mongoose';
 import { MODELS } from '../constants/models';
 import { PRODUCT_TYPE } from '../constants/products';
 import { MediaSchema } from './embeddings/media';
 import { PricingSchema } from './embeddings/pricing';
+import mongoosePaginate from 'mongoose-paginate-v2';
+import { Media } from '../@types/media';
+import { Pricing } from '../@types/pricing';
+
+interface IProduct {
+    categoryId: string;
+    type: string;
+    parentProductId: string;
+    groupingAttributes: string[];
+    title: string;
+    description: string;
+    media: Media[];
+    customizations: Media[];
+    priceDetails: Pricing;
+}
+
+const myCustomLabels = {
+    totalDocs: 'itemCount',
+    docs: 'data',
+    limit: 'perPage',
+    page: 'currentPage',
+    nextPage: 'next',
+    prevPage: 'prev',
+    totalPages: 'pageCount',
+    pagingCounter: 'slNo',
+    meta: 'paginator',
+};
+mongoosePaginate.paginate.options = { customLabels: myCustomLabels };
 
 const schema = new Schema({
     categoryId: {
@@ -49,4 +77,6 @@ const schema = new Schema({
     timestamps: true,
 });
 
-export default model(MODELS.PRODUCTS, schema);
+schema.plugin(mongoosePaginate);
+
+export default model<IProduct, PaginateModel<IProduct>>(MODELS.PRODUCTS, schema);

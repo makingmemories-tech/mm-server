@@ -2,6 +2,8 @@ import mongoose, { Document } from 'mongoose';
 
 import { MODELS } from '../constants/models';
 import { PROVIDER_TYPES } from '../constants/user';
+import { MediaSchema } from './embeddings/media';
+import { Media } from '../@types/media';
 
 interface IUser extends Document {
     providerId: string;
@@ -9,6 +11,7 @@ interface IUser extends Document {
     password?: string;
     isAdmin: boolean;
     firebaseUid?: string;
+    avatarUrl?: Media;
     isProviderVerified: boolean;
 }
 
@@ -34,6 +37,9 @@ const schema = new mongoose.Schema<IUser>({
         required: function () {
             return this.providerType === PROVIDER_TYPES.EMAIL;
         },
+    },
+    avatarUrl: {
+        type: MediaSchema,
     },
     isAdmin: {
         type: Boolean,
