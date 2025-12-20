@@ -29,6 +29,7 @@ const validateAccessToken = async (req, res, next) => {
     catch (error) {
         if (error instanceof jsonwebtoken_1.JsonWebTokenError) {
             return res.status(403).json({
+                errorCode: 'INVALID_TOKEN',
                 message: 'Invalid token',
             });
         }
