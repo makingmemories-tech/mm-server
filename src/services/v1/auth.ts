@@ -28,6 +28,7 @@ class AuthService {
 
     async getUserByEmailAndProviderType(email: string, providerType: string) {
         const user = await Users.findOne({ providerId: email, providerType: providerType }).lean();
+        if (!user) return null;
         return {
             _id: user?._id,
             email: user?.providerId,
@@ -42,6 +43,7 @@ class AuthService {
 
     async getUserByEmail(email: string) {
         const user = await Users.findOne({ providerId: email }).lean();
+        if (!user) return null;
         return {
             _id: user?._id,
             email: user?.providerId,
@@ -56,6 +58,7 @@ class AuthService {
 
     async getUserById(id: string) {
         const user = await Users.findById(id).lean();
+        if (!user) return null;
         return {
             _id: user?._id,
             email: user?.providerId,

@@ -206,7 +206,7 @@ class AuthController {
             }
         }
 
-        if (!finalUser._id) {
+        if (!finalUser || !finalUser._id) {
             return res.status(400).json({
                 message: 'Something went wrong',
             });
