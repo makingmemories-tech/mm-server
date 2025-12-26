@@ -86,8 +86,8 @@ class ProductService {
         }).skip(skip).limit(limit).lean();
     }
 
-    async getPaginatedProducts(page = 1, limit = 10) {
-        const response = await Products.paginate({}, {
+    async getPaginatedProducts(page = 1, limit = 10, filterQuery: any, sortQuery: any) {
+        const response = await Products.paginate(filterQuery, {
             page,
             limit,
             lean: true,
@@ -102,6 +102,7 @@ class ProductService {
                 createdAt: 1,
                 updatedAt: 1,
             },
+            sort: sortQuery,
         });
         return response;
     }

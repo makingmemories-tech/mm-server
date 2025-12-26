@@ -4,27 +4,53 @@ const mongoose_1 = require("mongoose");
 const models_1 = require("../constants/models");
 const ConfigSchema = new mongoose_1.Schema({
     filters: {
-        type: Object,
-        required: true,
+        type: [{
+                id: String,
+                heading: String,
+                type: String,
+                options: [{
+                        label: String,
+                        value: String,
+                    }],
+                validations: {
+                    min: Number,
+                    max: Number,
+                    step: Number,
+                },
+                query: {
+                    dbKey: String,
+                    operator: String,
+                    params: [String],
+                },
+            }],
+        default: undefined,
     },
     sorting: {
-        type: Object,
-        required: true,
+        type: {
+            options: [{
+                    label: String,
+                    value: String,
+                    sort: {
+                        dbKey: String,
+                        order: Number,
+                    },
+                }],
+        },
+        default: undefined,
     },
 }, {
-    strict: false,
     _id: false,
 });
 const schema = new mongoose_1.Schema({
-    version: {
-        type: String,
-        required: true,
-    },
     identifier: {
         type: String,
         required: true,
     },
     config: ConfigSchema,
+    isActive: {
+        type: Boolean,
+        default: false,
+    },
 }, {
     timestamps: true,
 });

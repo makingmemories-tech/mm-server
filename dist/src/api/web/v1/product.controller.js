@@ -4,10 +4,54 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const product_1 = __importDefault(require("../../../services/v1/product"));
+const config_1 = __importDefault(require("../../../services/v1/config"));
 class ProductController {
     async getProducts(req, res) {
         const { page = 1, limit = 10 } = req.query || {};
-        const result = await product_1.default.getPaginatedProducts(Number(page), Number(limit));
+        const { categories, priceRange, sortBy, } = req.body || {};
+        const configData = await config_1.default.getProductListingConfigForProcessing();
+        if (!configData) {
+            return res.status(404).json({
+                message: 'Config not found',
+            });
+        }
+        const filters = configData?.config?.filters;
+        const sorting = configData?.config?.sorting;
+        if (!filters || !sorting) {
+            return res.status(400).json({
+                message: 'Filters or sorting not found',
+            });
+        }
+        const filterQuery = filters.reduce((acc, filter) => {
+            if (filter.type === 'multi-select') {
+                const categoryIds = Array.isArray(categories) ? categories : [categories];
+                if (categories && categoryIds.length > 0) {
+                    acc[filter.query.dbKey] = {
+                        $in: categoryIds,
+                    };
+                }
+            }
+            else if (filter.type === 'range-slider') {
+                const minPrice = priceRange?.min;
+                const maxPrice = priceRange?.max;
+                if (minPrice || maxPrice) {
+                    if (minPrice) {
+                        acc[filter.query.dbKey].$gte = minPrice;
+                    }
+                    if (maxPrice) {
+                        acc[filter.query.dbKey].$lte = maxPrice;
+                    }
+                }
+            }
+            return acc;
+        }, {});
+        const sortQuery = sorting.options.reduce((acc, option) => {
+            if (sortBy === option.value) {
+                acc[option.sort.dbKey] = option.sort.order;
+            }
+            return acc;
+        }, {});
+        const result = await product_1.default.getPaginatedProducts(Number(page), Number(limit), filterQuery, sortQuery);
         res.status(200).json({
             products: result?.data,
             pagination: result?.paginator,
