@@ -40,9 +40,11 @@ class ProductController {
                 const maxPrice = priceRange?.max;
                 if (minPrice || maxPrice) {
                     if (minPrice) {
+                        if (!acc[filter.query.dbKey]) acc[filter.query.dbKey] = {};
                         acc[filter.query.dbKey].$gte = minPrice;
                     }
                     if (maxPrice) {
+                        if (!acc[filter.query.dbKey]) acc[filter.query.dbKey] = {};
                         acc[filter.query.dbKey].$lte = maxPrice;
                     }
                 }

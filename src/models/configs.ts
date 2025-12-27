@@ -10,6 +10,8 @@ const ConfigSchema = new Schema({
             options: [{
                 label: String,
                 value: String,
+                min: Number,
+                max: Number,
             }],
             validations: {
                 min: Number,

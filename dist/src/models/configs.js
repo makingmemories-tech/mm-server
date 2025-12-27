@@ -11,6 +11,8 @@ const ConfigSchema = new mongoose_1.Schema({
                 options: [{
                         label: String,
                         value: String,
+                        min: Number,
+                        max: Number,
                     }],
                 validations: {
                     min: Number,

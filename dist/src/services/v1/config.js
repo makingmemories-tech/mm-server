@@ -23,6 +23,8 @@ class ConfigService {
             "config.filters.validations.step": 1,
             "config.sorting.options.label": 1,
             "config.sorting.options.value": 1,
+            "config.filters.options.min": 1,
+            "config.filters.options.max": 1,
         }).lean();
         return configData;
     }
