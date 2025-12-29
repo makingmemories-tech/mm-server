@@ -33,6 +33,10 @@ const CreateProductValidation = z.object({
         price: z.number(),
         currencyCode: z.string(),
     }),
+    specifications: z.array(z.object({
+        name: z.string(),
+        value: z.string(),
+    })).optional(),
 });
 
 export {

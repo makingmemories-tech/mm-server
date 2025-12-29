@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = require("mongoose");
 const products_1 = __importDefault(require("../../models/products"));
 class ProductService {
-    async createProduct(title, description, categoryId, type, media, customizations, priceDetails) {
+    async createProduct(title, description, categoryId, type, media, customizations, priceDetails, specifications) {
         return await (new products_1.default({
             title,
             description,
@@ -15,6 +15,7 @@ class ProductService {
             media,
             priceDetails,
             customizations,
+            specifications,
         }).save());
     }
     async updateProduct(productId, options) {
@@ -37,6 +38,11 @@ class ProductService {
             ...value,
             _id: new mongoose_1.Types.ObjectId(),
         }));
+        const updatedRemoveSpecifications = options.removeSpecifications?.map((value) => new mongoose_1.Types.ObjectId(value)) || [];
+        const updatedAddSpecifications = options.addSpecifications?.map((value) => ({
+            ...value,
+            _id: new mongoose_1.Types.ObjectId(),
+        }));
         return await products_1.default.updateOne({ _id: productId }, [
             {
                 $set: {
@@ -51,6 +57,12 @@ class ProductService {
                         $concatArrays: [
                             { $filter: { input: "$customizations", as: "c", cond: { $not: { $in: ["$$c._id", updatedRemoveCustomizations] } } } },
                             updatedAddCustomizations,
+                        ]
+                    },
+                    specifications: {
+                        $concatArrays: [
+                            { $filter: { input: "$specifications", as: "s", cond: { $not: { $in: ["$$s._id", updatedRemoveSpecifications] } } } },
+                            updatedAddSpecifications,
                         ]
                     }
                 }

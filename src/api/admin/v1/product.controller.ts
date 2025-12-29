@@ -21,6 +21,7 @@ class ProductController {
             media,
             priceDetails,
             customizations,
+            specifications,
         } = validate.data;
         const currencySymbol = getSymbolFromCurrency(priceDetails.currencyCode);
 
@@ -42,6 +43,7 @@ class ProductController {
                 currencyCode: priceDetails.currencyCode,
                 currencySymbol,
             },
+            specifications,
         );
 
         res.status(200).json({
@@ -60,6 +62,8 @@ class ProductController {
             priceDetails,
             addCustomizations,
             removeCustomizations,
+            addSpecifications,
+            removeSpecifications,
         } = req.body || {};
 
         if (!productId || !Types.ObjectId.isValid(productId)) return res.status(400).json({
@@ -82,6 +86,8 @@ class ProductController {
                 } : undefined,
                 addCustomizations,
                 removeCustomizations,
+                addSpecifications,
+                removeSpecifications,
             }
         );
 

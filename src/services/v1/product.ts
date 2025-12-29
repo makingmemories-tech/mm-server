@@ -2,9 +2,10 @@ import { Types } from "mongoose";
 import { Media } from "../../@types/media";
 import { Pricing } from "../../@types/pricing";
 import Products from "../../models/products";
+import { Specification } from "../../@types/product";
 
 class ProductService {
-    async createProduct(title: string, description: string, categoryId: string, type: string, media: Media[], customizations: Media[], priceDetails: Pricing) {
+    async createProduct(title: string, description: string, categoryId: string, type: string, media: Media[], customizations: Media[], priceDetails: Pricing, specifications?: Specification[]) {
         return await (new Products({
             title,
             description,
@@ -13,6 +14,7 @@ class ProductService {
             media,
             priceDetails,
             customizations,
+            specifications,
         }).save());
     }
 
@@ -25,6 +27,8 @@ class ProductService {
         addMedia?: Media[];
         addCustomizations?: Media[];
         removeCustomizations?: string[];
+        addSpecifications?: Specification[];
+        removeSpecifications?: string[];
     }) {
         const updatedItems: {
             title?: string;
@@ -51,6 +55,12 @@ class ProductService {
             _id: new Types.ObjectId(),
         }));
 
+        const updatedRemoveSpecifications = options.removeSpecifications?.map((value) => new Types.ObjectId(value)) || [];
+        const updatedAddSpecifications = options.addSpecifications?.map((value) => ({
+            ...value,
+            _id: new Types.ObjectId(),
+        }));
+
         return await Products.updateOne({ _id: productId }, [
             {
                 $set: {
@@ -65,6 +75,12 @@ class ProductService {
                         $concatArrays: [
                             { $filter: { input: "$customizations", as: "c", cond: { $not: { $in: ["$$c._id", updatedRemoveCustomizations] } } } },
                             updatedAddCustomizations,
+                        ]
+                    },
+                    specifications: {
+                        $concatArrays: [
+                            { $filter: { input: "$specifications", as: "s", cond: { $not: { $in: ["$$s._id", updatedRemoveSpecifications] } } } },
+                            updatedAddSpecifications,
                         ]
                     }
                 }

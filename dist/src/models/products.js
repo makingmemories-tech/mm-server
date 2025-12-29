@@ -21,6 +21,15 @@ const myCustomLabels = {
     meta: 'paginator',
 };
 mongoose_paginate_v2_1.default.paginate.options = { customLabels: myCustomLabels };
+const SpecificationSchema = new mongoose_1.Schema({
+    name: {
+        type: String,
+        required: true,
+    },
+    value: {
+        type: String,
+    },
+});
 const schema = new mongoose_1.Schema({
     categoryId: {
         type: mongoose_1.Schema.Types.ObjectId,
@@ -53,6 +62,10 @@ const schema = new mongoose_1.Schema({
     description: {
         type: String,
         required: true,
+    },
+    specifications: {
+        type: [SpecificationSchema],
+        default: undefined,
     },
     media: [media_1.MediaSchema],
     customizations: [media_1.MediaSchema],

@@ -38,5 +38,9 @@ const CreateProductValidation = zod_1.default.object({
         price: zod_1.default.number(),
         currencyCode: zod_1.default.string(),
     }),
+    specifications: zod_1.default.array(zod_1.default.object({
+        name: zod_1.default.string(),
+        value: zod_1.default.string(),
+    })).optional(),
 });
 exports.CreateProductValidation = CreateProductValidation;
