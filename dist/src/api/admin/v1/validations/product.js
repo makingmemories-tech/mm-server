@@ -7,6 +7,7 @@ exports.CreateProductValidation = void 0;
 const mongoose_1 = require("mongoose");
 const zod_1 = __importDefault(require("zod"));
 const products_1 = require("../../../../constants/products");
+const validations_1 = require("../../../../utils/validations");
 const CreateProductValidation = zod_1.default.object({
     title: zod_1.default.string(),
     description: zod_1.default.string(),
@@ -16,24 +17,8 @@ const CreateProductValidation = zod_1.default.object({
     type: zod_1.default.string().refine((value) => Object.values(products_1.PRODUCT_TYPE).includes(value), {
         message: 'Invalid product type',
     }),
-    media: zod_1.default.array(zod_1.default.object({
-        url: zod_1.default.string(),
-        key: zod_1.default.string(),
-        isThumbnail: zod_1.default.boolean().optional(),
-        dimensions: zod_1.default.object({
-            width: zod_1.default.number().optional(),
-            height: zod_1.default.number().optional(),
-        }).optional(),
-    })),
-    customizations: zod_1.default.array(zod_1.default.object({
-        url: zod_1.default.string(),
-        key: zod_1.default.string(),
-        isThumbnail: zod_1.default.boolean().optional(),
-        dimensions: zod_1.default.object({
-            width: zod_1.default.number().optional(),
-            height: zod_1.default.number().optional(),
-        }).optional(),
-    })),
+    media: zod_1.default.array(validations_1.MediaValidation),
+    customizations: zod_1.default.array(validations_1.MediaValidation),
     priceDetails: zod_1.default.object({
         price: zod_1.default.number(),
         currencyCode: zod_1.default.string(),

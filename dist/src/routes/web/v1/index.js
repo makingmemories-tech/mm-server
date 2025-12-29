@@ -9,6 +9,7 @@ const user_1 = __importDefault(require("./user"));
 const config_1 = __importDefault(require("./config"));
 const product_1 = __importDefault(require("./product"));
 const category_1 = __importDefault(require("./category"));
+const cart_1 = __importDefault(require("./cart"));
 const router = (0, express_1.Router)();
-router.use('/api/v1/web', auth_1.default, user_1.default, config_1.default, product_1.default, category_1.default);
+router.use('/api/v1/web', auth_1.default, user_1.default, config_1.default, product_1.default, category_1.default, cart_1.default);
 exports.default = router;

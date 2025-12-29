@@ -7,4 +7,5 @@ export const MODELS = {
     ATTRIBUTE_VALUES: 'attribute_values',
     REFRESH_TOKENS: 'refresh_tokens',
     CONFIGS: 'configs',
+    CART: 'cart',
 }

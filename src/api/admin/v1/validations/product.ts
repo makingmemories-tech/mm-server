@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import z from "zod";
 import { PRODUCT_TYPE } from "../../../../constants/products";
+import { MediaValidation } from "../../../../utils/validations";
 
 const CreateProductValidation = z.object({
     title: z.string(),
@@ -11,24 +12,8 @@ const CreateProductValidation = z.object({
     type: z.string().refine((value) => Object.values(PRODUCT_TYPE).includes(value), {
         message: 'Invalid product type',
     }),
-    media: z.array(z.object({
-        url: z.string(),
-        key: z.string(),
-        isThumbnail: z.boolean().optional(),
-        dimensions: z.object({
-            width: z.number().optional(),
-            height: z.number().optional(),
-        }).optional(),
-    })),
-    customizations: z.array(z.object({
-        url: z.string(),
-        key: z.string(),
-        isThumbnail: z.boolean().optional(),
-        dimensions: z.object({
-            width: z.number().optional(),
-            height: z.number().optional(),
-        }).optional(),
-    })),
+    media: z.array(MediaValidation),
+    customizations: z.array(MediaValidation),
     priceDetails: z.object({
         price: z.number(),
         currencyCode: z.string(),
