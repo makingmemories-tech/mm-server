@@ -32,6 +32,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.19.3",
     "mongoose-paginate-v2": "^1.9.1",
+    "razorpay": "^2.9.6",
     "zod": "^4.1.12"
   },
   "devDependencies": {

@@ -11,4 +11,5 @@ exports.MODELS = {
     REFRESH_TOKENS: 'refresh_tokens',
     CONFIGS: 'configs',
     CART: 'cart',
+    ADDRESSES: 'addresses',
 };
