@@ -130,6 +130,16 @@ class ProductService {
     async getFeaturedProducts() {
         return await Products.find({
             isFeatured: true,
+        }, {
+            title: 1,
+            categoryId: 1,
+            type: 1,
+            media: {
+                $slice: 1,
+            },
+            priceDetails: 1,
+            createdAt: 1,
+            updatedAt: 1,
         }).limit(4).lean();
     }
 }
