@@ -126,6 +126,12 @@ class ProductService {
     async getProductDetails(productId: string) {
         return await Products.findOne({ _id: productId }).lean();
     }
+
+    async getFeaturedProducts() {
+        return await Products.find({
+            isFeatured: true,
+        }).limit(4).lean();
+    }
 }
 
 export default new ProductService();

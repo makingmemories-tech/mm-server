@@ -66,6 +66,13 @@ class ProductController {
         });
     }
 
+    async getFeaturedProducts(req: Request, res: Response) {
+        const result = await ProductService.getFeaturedProducts();
+        res.status(200).json({
+            products: result,
+        });
+    }
+
     async getProductDetails(req: Request, res: Response) {
         const { productId } = req.params || {};
         const result = await ProductService.getProductDetails(productId);

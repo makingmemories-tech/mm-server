@@ -39,19 +39,19 @@ class CartService {
     }
 
     async getCart(userId: string) {
-        return await Cart.find({ userId }).populate('productId', {
-            title: 1,
-            media: {
-                $slice: 1,
-            },
-            priceDetails: 1,
-        }).projection({
-            _id: 1,
+        return await Cart.find({ userId }, {
+            userId: 1,
             productId: 1,
             quantity: 1,
             customizedMedia: 1,
             createdAt: 1,
             updatedAt: 1,
+        }).populate('productId', {
+            title: 1,
+            media: {
+                $slice: 1,
+            },
+            priceDetails: 1,
         }).lean();
     }
 }

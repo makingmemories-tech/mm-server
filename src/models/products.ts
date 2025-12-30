@@ -87,6 +87,9 @@ const schema = new Schema({
         type: PricingSchema,
         required: true,
     },
+    isFeatured: {
+        type: Boolean,
+    }
 }, {
     timestamps: true,
 });

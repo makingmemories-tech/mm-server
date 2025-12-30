@@ -73,6 +73,9 @@ const schema = new mongoose_1.Schema({
         type: pricing_1.PricingSchema,
         required: true,
     },
+    isFeatured: {
+        type: Boolean,
+    }
 }, {
     timestamps: true,
 });

@@ -61,6 +61,12 @@ class ProductController {
             pagination: result?.paginator,
         });
     }
+    async getFeaturedProducts(req, res) {
+        const result = await product_1.default.getFeaturedProducts();
+        res.status(200).json({
+            products: result,
+        });
+    }
     async getProductDetails(req, res) {
         const { productId } = req.params || {};
         const result = await product_1.default.getProductDetails(productId);
