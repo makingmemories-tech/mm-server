@@ -3,9 +3,16 @@ import CategoryRoutes from './category';
 import AssetsRoutes from './assets';
 import ProductRoutes from './product';
 import AuthRoutes from './auth';
+import AttributeRoutes from './attribute';
 
 const router = Router();
 
-router.use('/api/v1/admin', CategoryRoutes, AssetsRoutes, ProductRoutes, AuthRoutes);
+router.use('/api/v1/admin', 
+    CategoryRoutes, 
+    AssetsRoutes, 
+    ProductRoutes, 
+    AuthRoutes, 
+    AttributeRoutes,
+);
 
 export default router;

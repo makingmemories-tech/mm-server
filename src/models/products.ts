@@ -8,15 +8,16 @@ import { Media } from '../@types/media';
 import { Pricing } from '../@types/pricing';
 
 interface IProduct {
-    categoryId: string;
-    type: string;
-    parentProductId: string;
-    groupingAttributes: string[];
-    title: string;
-    description: string;
-    media: Media[];
-    customizations: Media[];
-    priceDetails: Pricing;
+    categoryId?: string;
+    type?: string;
+    parentProductId?: string;
+    groupingAttributes?: string[];
+    title?: string;
+    description?: string;
+    media?: Media[];
+    customizations?: Media[];
+    priceDetails?: Pricing;
+    isFeatured?: boolean;
 }
 
 const myCustomLabels = {
@@ -46,12 +47,16 @@ const schema = new Schema({
     categoryId: {
         type: Schema.Types.ObjectId,
         ref: MODELS.CATEGORIES,
-        required: true,
+        required: function () {
+            return this.parentProductId === null || this.parentProductId === undefined;
+        },
     },
     type: {
         type: String,
         enum: Object.values(PRODUCT_TYPE),
-        required: true,
+        required: function () {
+            return this.parentProductId === null || this.parentProductId === undefined;
+        },
     },
     parentProductId: {
         type: Schema.Types.ObjectId,
@@ -60,22 +65,25 @@ const schema = new Schema({
     groupingAttributes: {
         type: [{
             type: Schema.Types.ObjectId,
-            ref: MODELS.ATTRIBUTE_VALUES,
-            required: function () {
-                return this.parentProductId !== null && this.parentProductId !== undefined;
-            },
+            // ref: MODELS.ATTRIBUTE_VALUES,
         }],
-        default: undefined,
+        required: function () {
+            return this.parentProductId !== null && this.parentProductId !== undefined;
+        },
     },
 
 
     title: {
         type: String,
-        required: true,
+        required: function () {
+            return this.parentProductId === null || this.parentProductId === undefined;
+        },
     },
     description: {
         type: String,
-        required: true,
+        required: function () {
+            return this.parentProductId === null || this.parentProductId === undefined;
+        },
     },
     specifications: {
         type: [SpecificationSchema],
@@ -85,7 +93,9 @@ const schema = new Schema({
     customizations: [MediaSchema],
     priceDetails: {
         type: PricingSchema,
-        required: true,
+        required: function () {
+            return this.parentProductId === null || this.parentProductId === undefined;
+        },
     },
     isFeatured: {
         type: Boolean,

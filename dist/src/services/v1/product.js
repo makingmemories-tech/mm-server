@@ -18,6 +18,29 @@ class ProductService {
             specifications,
         }).save());
     }
+    async createVariantProduct(parentProductId, options, groupingAttributes) {
+        const product = await products_1.default.findOne({
+            _id: parentProductId,
+            $or: [
+                {
+                    parentProductId: {
+                        $exists: false,
+                    },
+                },
+                {
+                    parentProductId: null,
+                },
+            ],
+        });
+        if (!product) {
+            throw new Error('Parent product not found');
+        }
+        return await (new products_1.default({
+            ...options,
+            parentProductId,
+            groupingAttributes,
+        }).save());
+    }
     async updateProduct(productId, options) {
         const updatedItems = {};
         if (options.title)
@@ -70,7 +93,18 @@ class ProductService {
         ]);
     }
     async getProducts(skip = 0, limit = 15) {
-        return await products_1.default.find({}, {
+        return await products_1.default.find({
+            $or: [
+                {
+                    parentProductId: {
+                        $exists: false,
+                    },
+                },
+                {
+                    parentProductId: null,
+                },
+            ],
+        }, {
             title: 1,
             categoryId: 1,
             type: 1,
@@ -103,11 +137,51 @@ class ProductService {
         return response;
     }
     async getProductDetails(productId) {
-        return await products_1.default.findOne({ _id: productId }).lean();
+        const product = await products_1.default.findOne({ _id: productId }, {
+            title: 1,
+            media: 1,
+            priceDetails: 1,
+            description: 1,
+            specifications: 1,
+            customizations: 1,
+            createdAt: 1,
+            updatedAt: 1,
+            categoryId: 1,
+            type: 1,
+        }).lean();
+        if (product?.parentProductId)
+            throw new Error('Product is a variant');
+        const variants = await products_1.default.find({
+            parentProductId: productId,
+        }, {
+            title: 1,
+            media: 1,
+            priceDetails: 1,
+            description: 1,
+            specifications: 1,
+            customizations: 1,
+            createdAt: 1,
+            updatedAt: 1,
+            groupingAttributes: 1,
+        }).lean();
+        return {
+            product,
+            variants,
+        };
     }
     async getFeaturedProducts() {
         return await products_1.default.find({
             isFeatured: true,
+            $or: [
+                {
+                    parentProductId: {
+                        $exists: false,
+                    },
+                },
+                {
+                    parentProductId: null,
+                },
+            ],
         }, {
             title: 1,
             categoryId: 1,

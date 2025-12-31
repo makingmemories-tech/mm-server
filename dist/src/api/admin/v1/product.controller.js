@@ -59,6 +59,44 @@ class ProductController {
             message: 'Product updated sucessfully',
         });
     }
+    async createVariantProduct(req, res) {
+        const productId = req.params?.productId;
+        if (!productId || !mongoose_1.Types.ObjectId.isValid(productId))
+            return res.status(400).json({
+                message: 'Invalid product ID',
+            });
+        const validate = product_2.CreateVariantProductValidation.safeParse(req.body);
+        if (!validate.success) {
+            return res.status(400).json({
+                message: validate.error.message,
+            });
+        }
+        const { title, description, priceDetails, media, customizations, specifications, groupingAttributes, } = validate.data;
+        if (groupingAttributes && groupingAttributes.length > 0) {
+            if (!title && !description && !priceDetails && !media && !customizations && !specifications) {
+                return res.status(400).json({
+                    message: 'Atleast 1 field is required',
+                });
+            }
+        }
+        const currencySymbol = (0, currency_symbol_map_1.default)(priceDetails?.currencyCode || '');
+        const variantProduct = await product_1.default.createVariantProduct(productId, {
+            title,
+            description,
+            priceDetails: (priceDetails && priceDetails.price && priceDetails.currencyCode && currencySymbol) ? {
+                price: priceDetails.price,
+                currencyCode: priceDetails.currencyCode,
+                currencySymbol,
+            } : undefined,
+            media,
+            customizations,
+            specifications,
+        }, groupingAttributes);
+        res.status(200).json({
+            message: 'Variant product created sucessfully',
+            data: variantProduct,
+        });
+    }
     async getProducts(req, res) {
         let { limit = 15, page = 1, } = req.query || {};
         const skip = (Number(page) - 1) * Number(limit);

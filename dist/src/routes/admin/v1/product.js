@@ -7,6 +7,7 @@ const express_1 = require("express");
 const product_controller_1 = __importDefault(require("../../../api/admin/v1/product.controller"));
 const router = (0, express_1.Router)();
 router.put('/product/:productId', product_controller_1.default.updateProduct);
+router.post('/product/:productId/variant', product_controller_1.default.createVariantProduct);
 router.post('/product', product_controller_1.default.createProduct);
 router.get('/products', product_controller_1.default.getProducts);
 exports.default = router;

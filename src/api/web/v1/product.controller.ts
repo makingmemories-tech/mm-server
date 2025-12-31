@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import ProductService from "../../../services/v1/product";
 import ConfigService from "../../../services/v1/config";
+import AttributeService from "../../../services/v1/attribute";
 
 class ProductController {
     async getProducts(req: Request, res: Response) {
@@ -59,7 +60,19 @@ class ProductController {
             return acc;
         }, {});
 
-        const result = await ProductService.getPaginatedProducts(Number(page), Number(limit), filterQuery, sortQuery);
+        const result = await ProductService.getPaginatedProducts(Number(page), Number(limit), {
+            ...filterQuery,
+            $or: [
+                {
+                    parentProductId: {
+                        $exists: false,
+                    },
+                },
+                {
+                    parentProductId: null,
+                },
+            ],
+        }, sortQuery);
         res.status(200).json({
             products: result?.data,
             pagination: result?.paginator,
@@ -76,8 +89,22 @@ class ProductController {
     async getProductDetails(req: Request, res: Response) {
         const { productId } = req.params || {};
         const result = await ProductService.getProductDetails(productId);
+
+        const productData = result?.product;
+        const variants = result?.variants;
+
+        if (!variants || variants.length === 0) {
+            return res.status(200).json({
+                product: productData,
+            });
+        }
+
+        const attributes = await AttributeService.getAttributesByProductId(productId);
+
         res.status(200).json({
-            product: result,
+            product: productData,
+            variants,
+            attributes,
         });
     }
 }

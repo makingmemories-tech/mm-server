@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const product_1 = __importDefault(require("../../../services/v1/product"));
 const config_1 = __importDefault(require("../../../services/v1/config"));
+const attribute_1 = __importDefault(require("../../../services/v1/attribute"));
 class ProductController {
     async getProducts(req, res) {
         const { page = 1, limit = 10 } = req.query || {};
@@ -55,7 +56,19 @@ class ProductController {
             }
             return acc;
         }, {});
-        const result = await product_1.default.getPaginatedProducts(Number(page), Number(limit), filterQuery, sortQuery);
+        const result = await product_1.default.getPaginatedProducts(Number(page), Number(limit), {
+            ...filterQuery,
+            $or: [
+                {
+                    parentProductId: {
+                        $exists: false,
+                    },
+                },
+                {
+                    parentProductId: null,
+                },
+            ],
+        }, sortQuery);
         res.status(200).json({
             products: result?.data,
             pagination: result?.paginator,
@@ -70,8 +83,18 @@ class ProductController {
     async getProductDetails(req, res) {
         const { productId } = req.params || {};
         const result = await product_1.default.getProductDetails(productId);
+        const productData = result?.product;
+        const variants = result?.variants;
+        if (!variants || variants.length === 0) {
+            return res.status(200).json({
+                product: productData,
+            });
+        }
+        const attributes = await attribute_1.default.getAttributesByProductId(productId);
         res.status(200).json({
-            product: result,
+            product: productData,
+            variants,
+            attributes,
         });
     }
 }

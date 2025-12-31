@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CreateProductValidation = void 0;
+exports.CreateVariantProductValidation = exports.CreateProductValidation = void 0;
 const mongoose_1 = require("mongoose");
 const zod_1 = __importDefault(require("zod"));
 const products_1 = require("../../../../constants/products");
@@ -29,3 +29,21 @@ const CreateProductValidation = zod_1.default.object({
     })).optional(),
 });
 exports.CreateProductValidation = CreateProductValidation;
+const CreateVariantProductValidation = zod_1.default.object({
+    title: zod_1.default.string().optional(),
+    description: zod_1.default.string().optional(),
+    priceDetails: zod_1.default.object({
+        price: zod_1.default.number(),
+        currencyCode: zod_1.default.string(),
+    }).optional(),
+    media: zod_1.default.array(validations_1.MediaValidation).optional(),
+    customizations: zod_1.default.array(validations_1.MediaValidation).optional(),
+    specifications: zod_1.default.array(zod_1.default.object({
+        name: zod_1.default.string(),
+        value: zod_1.default.string(),
+    })).optional(),
+    groupingAttributes: zod_1.default.array(zod_1.default.string().refine((value) => mongoose_1.Types.ObjectId.isValid(value), {
+        message: 'Invalid attribute ID',
+    })),
+});
+exports.CreateVariantProductValidation = CreateVariantProductValidation;

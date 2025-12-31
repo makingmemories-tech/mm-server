@@ -24,6 +24,26 @@ const CreateProductValidation = z.object({
     })).optional(),
 });
 
+const CreateVariantProductValidation = z.object({
+    title: z.string().optional(),
+    description: z.string().optional(),
+    priceDetails: z.object({
+        price: z.number(),
+        currencyCode: z.string(),
+    }).optional(),
+    media: z.array(MediaValidation).optional(),
+    customizations: z.array(MediaValidation).optional(),
+    specifications: z.array(z.object({
+        name: z.string(),
+        value: z.string(),
+    })).optional(),
+
+    groupingAttributes: z.array(z.string().refine((value) => Types.ObjectId.isValid(value), {
+        message: 'Invalid attribute ID',
+    })),
+});
+
 export {
     CreateProductValidation,
+    CreateVariantProductValidation,
 }

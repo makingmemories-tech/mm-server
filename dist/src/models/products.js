@@ -34,12 +34,16 @@ const schema = new mongoose_1.Schema({
     categoryId: {
         type: mongoose_1.Schema.Types.ObjectId,
         ref: models_1.MODELS.CATEGORIES,
-        required: true,
+        required: function () {
+            return this.parentProductId === null || this.parentProductId === undefined;
+        },
     },
     type: {
         type: String,
         enum: Object.values(products_1.PRODUCT_TYPE),
-        required: true,
+        required: function () {
+            return this.parentProductId === null || this.parentProductId === undefined;
+        },
     },
     parentProductId: {
         type: mongoose_1.Schema.Types.ObjectId,
@@ -48,20 +52,23 @@ const schema = new mongoose_1.Schema({
     groupingAttributes: {
         type: [{
                 type: mongoose_1.Schema.Types.ObjectId,
-                ref: models_1.MODELS.ATTRIBUTE_VALUES,
-                required: function () {
-                    return this.parentProductId !== null && this.parentProductId !== undefined;
-                },
+                // ref: MODELS.ATTRIBUTE_VALUES,
             }],
-        default: undefined,
+        required: function () {
+            return this.parentProductId !== null && this.parentProductId !== undefined;
+        },
     },
     title: {
         type: String,
-        required: true,
+        required: function () {
+            return this.parentProductId === null || this.parentProductId === undefined;
+        },
     },
     description: {
         type: String,
-        required: true,
+        required: function () {
+            return this.parentProductId === null || this.parentProductId === undefined;
+        },
     },
     specifications: {
         type: [SpecificationSchema],
@@ -71,7 +78,9 @@ const schema = new mongoose_1.Schema({
     customizations: [media_1.MediaSchema],
     priceDetails: {
         type: pricing_1.PricingSchema,
-        required: true,
+        required: function () {
+            return this.parentProductId === null || this.parentProductId === undefined;
+        },
     },
     isFeatured: {
         type: Boolean,
