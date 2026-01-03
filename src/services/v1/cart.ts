@@ -71,7 +71,10 @@ class CartService {
     async duplicateCartWithPaymentId(userId: string, paymentId: string) {
         const cartItems = await Cart.find({ userId, paymentId: { $exists: false } }).lean();
         return await Cart.insertMany(cartItems.map((item) => ({
-            ...item,
+            userId: item?.userId,
+            productId: item?.productId,
+            quantity: item?.quantity,
+            customizedMedia: item?.customizedMedia,
             paymentId,
         })));
     }
