@@ -211,5 +211,19 @@ class ProductService {
             },
         });
     }
+    async bulkUpdateProductInventory(productData) {
+        const productsToUpdate = productData.map((item) => ({
+            updateOne: {
+                filter: {
+                    _id: new mongoose_1.Types.ObjectId(item.productId),
+                    inventory: { $gte: item.quantity },
+                },
+                update: { $inc: { inventory: -1 * item.quantity } },
+            }
+        }));
+        if (productsToUpdate.length === 0)
+            return;
+        return await products_1.default.bulkWrite(productsToUpdate);
+    }
 }
 exports.default = new ProductService();

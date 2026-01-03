@@ -4,7 +4,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const payment_1 = __importDefault(require("../../../services/v1/payment"));
-const payment_2 = require("../../../constants/payment");
 const product_1 = __importDefault(require("../../../services/v1/product"));
 const cart_1 = __importDefault(require("../../../services/v1/cart"));
 class PaymentGatewayWebhook {
@@ -19,20 +18,22 @@ class PaymentGatewayWebhook {
                     const paymentId = payload?.payload?.payment?.entity?.id;
                     if (paymentId && orderId) {
                         if (status === 'paid') {
-                            const paymentData = await payment_1.default.updatePaymentStatus(orderId, payment_2.PAYMENT_STATUS.PAID);
-                            const dbPaymentId = paymentData?._id;
-                            if (dbPaymentId) {
-                                const userId = paymentData?.userId;
-                                const cartItems = await cart_1.default.getCart(String(userId));
-                                if (cartItems.length > 0) {
-                                    for (const cartItem of cartItems) {
-                                        const productId = cartItem?.productData?._id;
-                                        const quantity = cartItem?.quantity;
-                                        if (productId && quantity) {
-                                            await product_1.default.updateProductInventory(String(productId), quantity);
+                            const paymentData = await payment_1.default.markPaymentAsPaid(orderId);
+                            if (paymentData) {
+                                const dbPaymentId = paymentData?._id;
+                                if (dbPaymentId) {
+                                    const userId = paymentData?.userId;
+                                    const cartItems = await cart_1.default.getCart(String(userId));
+                                    if (cartItems.length > 0) {
+                                        const cartUpdateResult = await cart_1.default.attachPaymentId(String(userId), String(dbPaymentId));
+                                        if (cartUpdateResult.modifiedCount > 0) {
+                                            const productData = cartItems.map((item) => ((item?.productData?._id && item?.quantity) ? {
+                                                productId: item?.productData?._id,
+                                                quantity: item?.quantity,
+                                            } : null)).filter((item) => item !== null);
+                                            await product_1.default.bulkUpdateProductInventory(productData);
                                         }
                                     }
-                                    await cart_1.default.attachPaymentId(String(userId), String(dbPaymentId));
                                 }
                             }
                         }

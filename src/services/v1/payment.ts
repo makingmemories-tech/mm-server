@@ -1,3 +1,4 @@
+import { PAYMENT_STATUS } from "../../constants/payment";
 import Payments from "../../models/payment";
 
 class PaymentService {
@@ -16,6 +17,14 @@ class PaymentService {
         return await Payments.findOneAndUpdate({ razorpayOrderId: orderId }, {
             $set: {
                 status,
+            },
+        });
+    }
+
+    async markPaymentAsPaid(orderId: string) {
+        return await Payments.findOneAndUpdate({ razorpayOrderId: orderId, status: PAYMENT_STATUS.PENDING }, {
+            $set: {
+                status: PAYMENT_STATUS.PAID,
             },
         }, {
             new: true,

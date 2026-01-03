@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
 import PaymentService from "../../../services/v1/payment";
-import { PAYMENT_STATUS } from "../../../constants/payment";
 import ProductService from "../../../services/v1/product";
 import CartService from "../../../services/v1/cart";
 
@@ -18,20 +17,24 @@ class PaymentGatewayWebhook {
 
                     if (paymentId && orderId) {
                         if (status === 'paid') {
-                            const paymentData = await PaymentService.updatePaymentStatus(orderId, PAYMENT_STATUS.PAID);
-                            const dbPaymentId = paymentData?._id;
-                            if (dbPaymentId) {
-                                const userId = paymentData?.userId;
-                                const cartItems = await CartService.getCart(String(userId));
-                                if (cartItems.length > 0) {
-                                    for (const cartItem of cartItems) {
-                                        const productId = cartItem?.productData?._id;
-                                        const quantity = cartItem?.quantity;
-                                        if (productId && quantity) {
-                                            await ProductService.updateProductInventory(String(productId), quantity);
+                            const paymentData = await PaymentService.markPaymentAsPaid(orderId);
+                            if (paymentData) {
+                                const dbPaymentId = paymentData?._id;
+                                if (dbPaymentId) {
+                                    const userId = paymentData?.userId;
+                                    const cartItems = await CartService.getCart(String(userId));
+                                    if (cartItems.length > 0) {
+                                        const cartUpdateResult = await CartService.attachPaymentId(String(userId), String(dbPaymentId));
+                                        if (cartUpdateResult.modifiedCount > 0) {
+                                            const productData = cartItems.map((item) => ((
+                                                item?.productData?._id && item?.quantity
+                                            ) ? {
+                                                productId: item?.productData?._id,
+                                                quantity: item?.quantity,
+                                            } : null)).filter((item) => item !== null);
+                                            await ProductService.bulkUpdateProductInventory(productData);
                                         }
                                     }
-                                    await CartService.attachPaymentId(String(userId), String(dbPaymentId));
                                 }
                             }
                         }
