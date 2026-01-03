@@ -88,20 +88,6 @@ class CartController {
             });
         }
         const { quantity, addCustomizedMedia, removeCustomizedMedia } = validate.data;
-        
-        if (quantity && quantity > 0) {
-            const productInventory = await ProductService.getProductInventory([productId]);
-
-            if (typeof productInventory !== 'object' || !productInventory[String(productId)]) return res.status(400).json({
-                message: 'Product not found',
-            });
-    
-            if (productInventory[String(productId)] < quantity) {
-                return res.status(400).json({
-                    message: 'Product out of stock',
-                });
-            }
-        }
 
         await CartService.updateProduct(userId, productId, quantity, addCustomizedMedia, removeCustomizedMedia);
 
