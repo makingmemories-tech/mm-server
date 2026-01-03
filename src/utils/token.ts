@@ -11,7 +11,7 @@ const generateToken = ({
         expiresIn?: number;
     }
 }) => {
-    let expiresIn = 1 * 60 * 60 * 1000;
+    let expiresIn = 1 * 60 * 60;
     if (options?.expiresIn) expiresIn = options.expiresIn;
     if (!Env.JWT_SECRET) throw new Error('JWT_SECRET is not set');
     return jwt.sign(payload, Env.JWT_SECRET, {
@@ -20,7 +20,7 @@ const generateToken = ({
 }
 
 const generateAccessRefreshToken = async (userId: string, payload: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
-    const expiresIn = 30 * 24 * 60 * 60 * 1000;
+    const expiresIn = 30 * 24 * 60 * 60;
     const refreshToken = generateToken({
         payload,
         options: {
@@ -35,7 +35,7 @@ const generateAccessRefreshToken = async (userId: string, payload: any) => { // 
         accessToken: generateToken({
             payload,
             options: {
-                expiresIn: 1 * 60 * 60 * 1000,
+                expiresIn: 1 * 60 * 60,
             },
         }),
         refreshToken,
@@ -46,7 +46,7 @@ const generateAccessToken = (payload: any) => { // eslint-disable-line @typescri
     return generateToken({
         payload,
         options: {
-            expiresIn: 1 * 60 * 60 * 1000,
+            expiresIn: 1 * 60 * 60,
         },
     });
 }

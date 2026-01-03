@@ -8,7 +8,7 @@ const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const env_1 = __importDefault(require("../config/env"));
 const refresh_token_1 = __importDefault(require("../services/v1/refresh_token"));
 const generateToken = ({ payload, options, }) => {
-    let expiresIn = 1 * 60 * 60 * 1000;
+    let expiresIn = 1 * 60 * 60;
     if (options?.expiresIn)
         expiresIn = options.expiresIn;
     if (!env_1.default.JWT_SECRET)
@@ -19,7 +19,7 @@ const generateToken = ({ payload, options, }) => {
 };
 exports.generateToken = generateToken;
 const generateAccessRefreshToken = async (userId, payload) => {
-    const expiresIn = 30 * 24 * 60 * 60 * 1000;
+    const expiresIn = 30 * 24 * 60 * 60;
     const refreshToken = generateToken({
         payload,
         options: {
@@ -34,7 +34,7 @@ const generateAccessRefreshToken = async (userId, payload) => {
         accessToken: generateToken({
             payload,
             options: {
-                expiresIn: 1 * 60 * 60 * 1000,
+                expiresIn: 1 * 60 * 60,
             },
         }),
         refreshToken,
@@ -45,7 +45,7 @@ const generateAccessToken = (payload) => {
     return generateToken({
         payload,
         options: {
-            expiresIn: 1 * 60 * 60 * 1000,
+            expiresIn: 1 * 60 * 60,
         },
     });
 };
