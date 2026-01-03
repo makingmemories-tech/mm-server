@@ -60,6 +60,7 @@ class PaymentGatewayController {
             },
         });
         const payment = await payment_3.default.createPayment(userId, totalAmount, 'INR', payment_2.PAYMENT_STATUS.PENDING, String(addressId), order?.id);
+        await cart_1.default.duplicateCartWithPaymentId(userId, String(payment?._id));
         const options = (0, payment_1.getRazorpayOptions)({
             amount: totalAmount * 100,
             currency: 'INR',

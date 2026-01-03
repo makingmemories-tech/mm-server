@@ -64,6 +64,13 @@ class CartService {
             };
         });
     }
+    async duplicateCartWithPaymentId(userId, paymentId) {
+        const cartItems = await cart_1.default.find({ userId, paymentId: { $exists: false } }).lean();
+        return await cart_1.default.insertMany(cartItems.map((item) => ({
+            ...item,
+            paymentId,
+        })));
+    }
     async attachPaymentId(userId, paymentId) {
         return await cart_1.default.updateMany({ userId, paymentId: { $exists: false } }, {
             $set: {
@@ -78,13 +85,32 @@ class CartService {
             },
         });
     }
-    async getCartByPaymentIdAndUserId(paymentId, userId) {
-        return await cart_1.default.find({ paymentId, userId }, {
-            _id: 1,
+    async getCartByPaymentIdAndUserId(paymentId, userId, includeProductInventory = false) {
+        const cartItems = await cart_1.default.find({ paymentId, userId }, {
             userId: 1,
             productId: 1,
             quantity: 1,
+            customizedMedia: 1,
+            createdAt: 1,
+            updatedAt: 1,
+        }).populate('productId', {
+            _id: 1,
+            priceDetails: 1,
+            ...(includeProductInventory ? {
+                inventory: 1,
+            } : {}),
         }).lean();
+        return cartItems.map((item) => {
+            const productData = item?.productId;
+            return {
+                ...item,
+                productData: {
+                    _id: productData?._id,
+                    priceDetails: productData?.priceDetails,
+                    inventory: productData?.inventory,
+                },
+            };
+        });
     }
 }
 exports.default = new CartService();

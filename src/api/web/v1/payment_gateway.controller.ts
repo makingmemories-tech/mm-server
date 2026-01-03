@@ -60,8 +60,9 @@ class PaymentGatewayController {
             });
         }
 
+        
         const totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
-
+        
         const order = await RazorpayService.createOrder({
             amount: totalAmount * 100,
             currency: 'INR',
@@ -69,8 +70,10 @@ class PaymentGatewayController {
                 userId,
             },
         });
-
+        
         const payment = await PaymentService.createPayment(userId, totalAmount, 'INR', PAYMENT_STATUS.PENDING, String(addressId), order?.id);
+        
+        await CartService.duplicateCartWithPaymentId(userId, String(payment?._id));
 
         const options = getRazorpayOptions({
             amount: totalAmount * 100,

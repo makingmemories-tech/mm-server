@@ -23,17 +23,14 @@ class PaymentGatewayWebhook {
                                 const dbPaymentId = paymentData?._id;
                                 if (dbPaymentId) {
                                     const userId = paymentData?.userId;
-                                    const cartItems = await cart_1.default.getCart(String(userId));
+                                    const cartItems = await cart_1.default.getCartByPaymentIdAndUserId(String(dbPaymentId), String(userId));
                                     if (cartItems.length > 0) {
-                                        const cartUpdateResult = await cart_1.default.attachPaymentId(String(userId), String(dbPaymentId));
-                                        if (cartUpdateResult.modifiedCount > 0) {
-                                            const productData = cartItems.map((item) => ((item?.productData?._id && item?.quantity) ? {
-                                                productId: item?.productData?._id,
-                                                quantity: item?.quantity,
-                                            } : null)).filter((item) => item !== null);
-                                            if (productData.length === cartItems.length)
-                                                await product_1.default.bulkUpdateProductInventory(productData);
-                                        }
+                                        const productData = cartItems.map((item) => ((item?.productData?._id && item?.quantity) ? {
+                                            productId: item?.productData?._id,
+                                            quantity: item?.quantity,
+                                        } : null)).filter((item) => item !== null);
+                                        if (productData.length === cartItems.length)
+                                            await product_1.default.bulkUpdateProductInventory(productData);
                                     }
                                 }
                             }

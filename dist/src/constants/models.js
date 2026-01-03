@@ -13,4 +13,5 @@ exports.MODELS = {
     CART: 'cart',
     ADDRESSES: 'addresses',
     PAYMENTS: 'payments',
+    ORDERS: 'orders',
 };
