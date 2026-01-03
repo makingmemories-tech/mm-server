@@ -228,12 +228,16 @@ class ProductService {
         }).limit(4).lean();
     }
 
-    async getProductInventory(productId: string) {
-        const productData = await Products.findOne({ _id: productId }, {
+    async getProductInventory(productIds: string[]) {
+        const productData = await Products.find({ _id: { $in : productIds } }, {
             inventory: 1,
         }).lean();
         if (!productData) throw new Error('Product not found');
-        return productData?.inventory;
+        if (productData.length === 1) return productData[0]?.inventory;
+        return productData.reduce((acc, item) => {
+            acc[String(item._id)] = item?.inventory;
+            return acc;
+        }, {} as Record<string, number>);
     }
 
     async updateProductInventory(productId: string, quantity: number) {

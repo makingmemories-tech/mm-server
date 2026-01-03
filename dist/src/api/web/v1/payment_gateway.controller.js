@@ -11,6 +11,7 @@ const _razorpay_1 = __importDefault(require("../../../services/v1/_razorpay"));
 const payment_2 = require("../../../constants/payment");
 const payment_3 = __importDefault(require("../../../services/v1/payment"));
 const address_1 = __importDefault(require("../../../services/v1/address"));
+const product_1 = __importDefault(require("../../../services/v1/product"));
 class PaymentGatewayController {
     async createOrder(req, res) {
         const userId = req.user?._id;
@@ -22,6 +23,34 @@ class PaymentGatewayController {
         const userData = await auth_1.default.getUserById(userId);
         const addressId = await address_1.default.validateDefaultAddress(userId);
         const cartItems = await cart_1.default.getCart(userId);
+        if (cartItems.length === 0) {
+            return res.status(400).json({
+                message: 'No products in cart',
+            });
+        }
+        if (!cartItems.every((item) => item?.productData?._id)) {
+            return res.status(400).json({
+                message: 'Some products are not available',
+            });
+        }
+        const productIds = cartItems.map((item) => item?.productData?._id).filter((item) => item !== undefined);
+        const productInventory = await product_1.default.getProductInventory(productIds);
+        if (typeof productInventory !== 'object') {
+            return res.status(400).json({
+                message: 'Product not found',
+            });
+        }
+        if (!cartItems.every((item) => {
+            const inventory = productInventory[String(item.productData._id)];
+            return (typeof item.quantity === 'number' &&
+                item.quantity > 0 &&
+                typeof inventory === 'number' &&
+                inventory >= item.quantity);
+        })) {
+            return res.status(400).json({
+                message: 'Some products are out of stock',
+            });
+        }
         const totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
         const order = await _razorpay_1.default.createOrder({
             amount: totalAmount * 100,

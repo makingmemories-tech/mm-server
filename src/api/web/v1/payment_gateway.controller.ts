@@ -7,6 +7,7 @@ import RazorpayService from "../../../services/v1/_razorpay";
 import { PAYMENT_STATUS } from "../../../constants/payment";
 import PaymentService from "../../../services/v1/payment";
 import AddressService from "../../../services/v1/address";
+import ProductService from "../../../services/v1/product";
 
 class PaymentGatewayController {
     async createOrder(req: Request, res: Response) {
@@ -21,6 +22,44 @@ class PaymentGatewayController {
         const addressId = await AddressService.validateDefaultAddress(userId);
 
         const cartItems = await CartService.getCart(userId);
+
+        if (cartItems.length === 0) {
+            return res.status(400).json({
+                message: 'No products in cart',
+            });
+        }
+
+        if (!cartItems.every((item) => item?.productData?._id)) {
+            return res.status(400).json({
+                message: 'Some products are not available',
+            });
+        }
+
+        const productIds = cartItems.map((item) => item?.productData?._id).filter((item) => item !== undefined);
+        const productInventory = await ProductService.getProductInventory(productIds);
+
+        if (typeof productInventory !== 'object') {
+            return res.status(400).json({
+                message: 'Product not found',
+            });
+        }
+
+        if (
+            !cartItems.every((item) => {
+                const inventory = productInventory[String(item.productData._id)];
+                return (
+                  typeof item.quantity === 'number' &&
+                  item.quantity > 0 &&
+                  typeof inventory === 'number' &&
+                  inventory >= item.quantity
+                );
+            })
+        ) {
+            return res.status(400).json({
+                message: 'Some products are out of stock',
+            });
+        }
+
         const totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
 
         const order = await RazorpayService.createOrder({
