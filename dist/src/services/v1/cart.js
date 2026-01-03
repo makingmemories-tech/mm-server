@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = require("mongoose");
 const cart_1 = __importDefault(require("../../models/cart"));
+const product_1 = __importDefault(require("./product"));
 class CartService {
     async addProduct(userId, productId, quantity, customizedMedia) {
         return await (new cart_1.default({
@@ -88,7 +89,7 @@ class CartService {
             },
         });
     }
-    async getCartByPaymentIdAndUserId(paymentId, userId, includeProductInventory = false) {
+    async getCartByPaymentIdAndUserId(paymentId, userId, includeProductInventory = false, includeProductDetails = false) {
         const cartItems = await cart_1.default.find({ paymentId, userId }, {
             userId: 1,
             productId: 1,
@@ -99,10 +100,23 @@ class CartService {
         }).populate('productId', {
             _id: 1,
             priceDetails: 1,
-            ...(includeProductInventory ? {
+            ...((includeProductInventory || includeProductDetails) ? {
                 inventory: 1,
             } : {}),
+            ...(includeProductDetails ? {
+                title: 1,
+                description: 1,
+                categoryId: 1,
+                type: 1,
+                media: 1,
+                customizations: 1,
+                specifications: 1,
+                parentProductId: 1,
+                groupingAttributes: 1,
+            } : {}),
         }).lean();
+        const parentProductIds = cartItems.map((item) => item?.productId?.parentProductId).filter((id) => id !== null && id !== undefined);
+        const productDetails = (parentProductIds.length > 0 && includeProductDetails) ? await product_1.default.getProductsByIds(parentProductIds) : [];
         return cartItems.map((item) => {
             const productData = item?.productId;
             return {
@@ -111,6 +125,20 @@ class CartService {
                     _id: productData?._id,
                     priceDetails: productData?.priceDetails,
                     inventory: productData?.inventory,
+                    ...(includeProductDetails ? {
+                        title: productData?.title,
+                        description: productData?.description,
+                        categoryId: productData?.categoryId,
+                        type: productData?.type,
+                        media: productData?.media,
+                        customizations: productData?.customizations,
+                        specifications: productData?.specifications,
+                        parentProductId: productData?.parentProductId,
+                        groupingAttributes: productData?.groupingAttributes,
+                    } : {}),
+                    ...(includeProductDetails && productDetails.length > 0 ? {
+                        productDetails: productDetails.find((product) => String(product?._id) === String(productData?._id)),
+                    } : {}),
                 },
             };
         });

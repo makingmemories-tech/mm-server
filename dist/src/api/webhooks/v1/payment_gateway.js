@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const payment_1 = __importDefault(require("../../../services/v1/payment"));
 const product_1 = __importDefault(require("../../../services/v1/product"));
 const cart_1 = __importDefault(require("../../../services/v1/cart"));
+const order_1 = __importDefault(require("../../../services/v1/order"));
 class PaymentGatewayWebhook {
     async handleWebhook(req, res) {
         try {
@@ -29,8 +30,10 @@ class PaymentGatewayWebhook {
                                             productId: item?.productData?._id,
                                             quantity: item?.quantity,
                                         } : null)).filter((item) => item !== null);
-                                        if (productData.length === cartItems.length)
+                                        if (productData.length === cartItems.length) {
                                             await product_1.default.bulkUpdateProductInventory(productData);
+                                            await order_1.default.createOrder(String(userId), String(dbPaymentId), String(paymentData?.addressId), paymentData?.priceDetails, productData.length);
+                                        }
                                     }
                                 }
                             }

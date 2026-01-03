@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { Media } from "../../@types/media";
 import Cart from "../../models/cart";
 import { IProduct } from "../../models/products";
+import ProductService from "./product";
 
 class CartService {
     async addProduct(userId: string, productId: string, quantity: number, customizedMedia?: Media[]) {
@@ -95,7 +96,7 @@ class CartService {
         });
     }
 
-    async getCartByPaymentIdAndUserId(paymentId: string, userId: string, includeProductInventory = false) {
+    async getCartByPaymentIdAndUserId(paymentId: string, userId: string, includeProductInventory = false, includeProductDetails = false) {
         const cartItems = await Cart.find({ paymentId, userId }, {
             userId: 1,
             productId: 1,
@@ -106,10 +107,24 @@ class CartService {
         }).populate('productId', {
             _id: 1,
             priceDetails: 1,
-            ...(includeProductInventory ? {
+            ...((includeProductInventory || includeProductDetails) ? {
                 inventory: 1,
             } : {}),
+            ...(includeProductDetails ? {
+                title: 1,
+                description: 1,
+                categoryId: 1,
+                type: 1,
+                media: 1,
+                customizations: 1,
+                specifications: 1,
+                parentProductId: 1,
+                groupingAttributes: 1,
+            } : {}),
         }).lean();
+
+        const parentProductIds = cartItems.map((item) => (item?.productId as unknown as Partial<IProduct>)?.parentProductId).filter((id) => id !== null && id !== undefined);
+        const productDetails = (parentProductIds.length > 0 && includeProductDetails) ? await ProductService.getProductsByIds(parentProductIds) : [];
 
         return cartItems.map((item) => {
             const productData = (item?.productId as unknown) as Partial<IProduct> & { _id?: string };
@@ -119,6 +134,20 @@ class CartService {
                     _id: productData?._id,
                     priceDetails: productData?.priceDetails,
                     inventory: productData?.inventory,
+                    ...(includeProductDetails ? {
+                        title: productData?.title,
+                        description: productData?.description,
+                        categoryId: productData?.categoryId,
+                        type: productData?.type,
+                        media: productData?.media,
+                        customizations: productData?.customizations,
+                        specifications: productData?.specifications,
+                        parentProductId: productData?.parentProductId,
+                        groupingAttributes: productData?.groupingAttributes,
+                    } : {}),
+                    ...(includeProductDetails && productDetails.length > 0 ? {
+                        productDetails: productDetails.find((product) => String(product?._id) === String(productData?._id)),
+                    } : {}),
                 },
             };
         });

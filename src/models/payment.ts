@@ -1,6 +1,7 @@
 import { model, Schema } from "mongoose";
 import { MODELS } from "../constants/models";
 import { PAYMENT_STATUS } from "../constants/payment";
+import { PricingSchema } from "./embeddings/pricing";
 
 const schema = new Schema({
     userId: {
@@ -8,12 +9,8 @@ const schema = new Schema({
         ref: MODELS.USERS,
         required: true,
     },
-    amount: {
-        type: Number,
-        required: true,
-    },
-    currency: {
-        type: String,
+    priceDetails: {
+        type: PricingSchema,
         required: true,
     },
     razorpayOrderId: {

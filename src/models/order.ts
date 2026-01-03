@@ -1,5 +1,30 @@
-import { model, Schema } from "mongoose";
+import { model, PaginateModel, Schema } from "mongoose";
 import { MODELS } from "../constants/models";
+import { PricingSchema } from "./embeddings/pricing";
+import mongoosePaginate from 'mongoose-paginate-v2';
+import { Pricing } from "../@types/pricing";
+
+const myCustomLabels = {
+    totalDocs: 'itemCount',
+    docs: 'data',
+    limit: 'perPage',
+    page: 'currentPage',
+    nextPage: 'next',
+    prevPage: 'prev',
+    totalPages: 'pageCount',
+    pagingCounter: 'slNo',
+    meta: 'paginator',
+};
+mongoosePaginate.paginate.options = { customLabels: myCustomLabels };
+
+export interface IOrder {
+    userId: string;
+    paymentId: string;
+    addressId: string;
+    priceDetails: Pricing;
+    totalItems: number;
+    shippingLink?: string;
+}
 
 const schema = new Schema({
     userId: {
@@ -17,13 +42,19 @@ const schema = new Schema({
         ref: MODELS.ADDRESSES,
         required: true,
     },
-    totalAmount: {
-        type: Number,
+    priceDetails: {
+        type: PricingSchema,
         required: true,
+    },
+    totalItems: {
+        type: Number,
+        default: 0,
     },
     shippingLink: {
         type: String,
     },
 });
 
-export default model(MODELS.ORDERS, schema);
+schema.plugin(mongoosePaginate);
+
+export default model<IOrder, PaginateModel<IOrder>>(MODELS.ORDERS, schema);

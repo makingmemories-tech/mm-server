@@ -6,11 +6,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const payment_1 = require("../../constants/payment");
 const payment_2 = __importDefault(require("../../models/payment"));
 class PaymentService {
-    async createPayment(userId, amount, currency, status, addressId, razorpayOrderId) {
+    async createPayment(userId, priceDetails, status, addressId, razorpayOrderId) {
         return await (new payment_2.default({
             userId,
-            amount,
-            currency,
+            priceDetails,
             status,
             addressId,
             razorpayOrderId,

@@ -7,6 +7,11 @@ import mongoosePaginate from 'mongoose-paginate-v2';
 import { Media } from '../@types/media';
 import { Pricing } from '../@types/pricing';
 
+interface ISpecification {
+    name: string;
+    value: string;
+}
+
 export interface IProduct {
     categoryId?: string;
     type?: string;
@@ -19,6 +24,7 @@ export interface IProduct {
     priceDetails?: Pricing;
     isFeatured?: boolean;
     inventory: number;
+    specifications?: ISpecification[];
 }
 
 const myCustomLabels = {

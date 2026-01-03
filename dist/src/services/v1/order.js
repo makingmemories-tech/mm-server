@@ -1,0 +1,41 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const order_1 = __importDefault(require("../../models/order"));
+class OrderService {
+    async createOrder(userId, paymentId, addressId, priceDetails, totalItems) {
+        return await (new order_1.default({
+            userId,
+            paymentId,
+            addressId,
+            priceDetails,
+            totalItems,
+        }).save());
+    }
+    async getOrders(userId, skip, limit) {
+        return await order_1.default.paginate({
+            userId,
+        }, {
+            skip,
+            limit,
+            lean: true,
+            sort: {
+                createdAt: -1,
+            },
+            projection: {
+                userId: 1,
+                paymentId: 1,
+                addressId: 1,
+                priceDetails: 1,
+                totalItems: 1,
+                createdAt: 1,
+            },
+        });
+    }
+    async getOrderById(orderId) {
+        return await order_1.default.findById(orderId).lean();
+    }
+}
+exports.default = new OrderService();

@@ -3,18 +3,15 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = require("mongoose");
 const models_1 = require("../constants/models");
 const payment_1 = require("../constants/payment");
+const pricing_1 = require("./embeddings/pricing");
 const schema = new mongoose_1.Schema({
     userId: {
         type: mongoose_1.Schema.Types.ObjectId,
         ref: models_1.MODELS.USERS,
         required: true,
     },
-    amount: {
-        type: Number,
-        required: true,
-    },
-    currency: {
-        type: String,
+    priceDetails: {
+        type: pricing_1.PricingSchema,
         required: true,
     },
     razorpayOrderId: {

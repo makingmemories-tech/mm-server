@@ -263,6 +263,27 @@ class ProductService {
         if (productsToUpdate.length === 0) return;
         return await Products.bulkWrite(productsToUpdate);
     }
+
+    async getProductsByIds(productIds: string[]) {
+        const products = await Products.find({ _id: { $in: productIds } }, {
+            _id: 1,
+            title: 1,
+            description: 1,
+            categoryId: 1,
+            type: 1,
+            media: 1,
+            customizations: 1,
+            specifications: 1,
+            parentProductId: 1,
+            groupingAttributes: 1,
+            inventory: 1,
+            priceDetails: 1,
+            createdAt: 1,
+            updatedAt: 1,
+        }).lean();
+
+        return products;
+    }
 }
 
 export default new ProductService();

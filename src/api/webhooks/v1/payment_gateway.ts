@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import PaymentService from "../../../services/v1/payment";
 import ProductService from "../../../services/v1/product";
 import CartService from "../../../services/v1/cart";
+import OrderService from "../../../services/v1/order";
+import { Pricing } from "../../../@types/pricing";
 
 class PaymentGatewayWebhook {
     async handleWebhook(req: Request, res: Response) {
@@ -30,7 +32,16 @@ class PaymentGatewayWebhook {
                                             productId: item?.productData?._id,
                                             quantity: item?.quantity,
                                         } : null)).filter((item) => item !== null);
-                                        if (productData.length === cartItems.length) await ProductService.bulkUpdateProductInventory(productData);
+                                        if (productData.length === cartItems.length) {
+                                            await ProductService.bulkUpdateProductInventory(productData);
+                                            await OrderService.createOrder(
+                                                String(userId),
+                                                String(dbPaymentId),
+                                                String(paymentData?.addressId),
+                                                paymentData?.priceDetails as Pricing,
+                                                productData.length,
+                                            );
+                                        }
                                     }
                                 }
                             }

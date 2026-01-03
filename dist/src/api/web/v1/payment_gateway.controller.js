@@ -12,6 +12,7 @@ const payment_2 = require("../../../constants/payment");
 const payment_3 = __importDefault(require("../../../services/v1/payment"));
 const address_1 = __importDefault(require("../../../services/v1/address"));
 const product_1 = __importDefault(require("../../../services/v1/product"));
+const currency_symbol_map_1 = __importDefault(require("currency-symbol-map"));
 class PaymentGatewayController {
     async createOrder(req, res) {
         const userId = req.user?._id;
@@ -52,6 +53,13 @@ class PaymentGatewayController {
             });
         }
         const totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
+        const currencyCode = 'INR';
+        const currencySymbol = (0, currency_symbol_map_1.default)(currencyCode);
+        if (!currencySymbol) {
+            return res.status(400).json({
+                message: 'Invalid currency code',
+            });
+        }
         const order = await _razorpay_1.default.createOrder({
             amount: totalAmount * 100,
             currency: 'INR',
@@ -59,7 +67,11 @@ class PaymentGatewayController {
                 userId,
             },
         });
-        const payment = await payment_3.default.createPayment(userId, totalAmount, 'INR', payment_2.PAYMENT_STATUS.PENDING, String(addressId), order?.id);
+        const payment = await payment_3.default.createPayment(userId, {
+            price: totalAmount,
+            currencyCode,
+            currencySymbol,
+        }, payment_2.PAYMENT_STATUS.PENDING, String(addressId), order?.id);
         await cart_1.default.duplicateCartWithPaymentId(userId, String(payment?._id));
         const options = (0, payment_1.getRazorpayOptions)({
             amount: totalAmount * 100,

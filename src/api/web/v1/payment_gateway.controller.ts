@@ -8,6 +8,7 @@ import { PAYMENT_STATUS } from "../../../constants/payment";
 import PaymentService from "../../../services/v1/payment";
 import AddressService from "../../../services/v1/address";
 import ProductService from "../../../services/v1/product";
+import getSymbolFromCurrency from 'currency-symbol-map';
 
 class PaymentGatewayController {
     async createOrder(req: Request, res: Response) {
@@ -63,6 +64,15 @@ class PaymentGatewayController {
         
         const totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
         
+        const currencyCode = 'INR';
+        const currencySymbol = getSymbolFromCurrency(currencyCode);
+
+        if (!currencySymbol) {
+            return res.status(400).json({
+                message: 'Invalid currency code',
+            });
+        }
+
         const order = await RazorpayService.createOrder({
             amount: totalAmount * 100,
             currency: 'INR',
@@ -71,7 +81,11 @@ class PaymentGatewayController {
             },
         });
         
-        const payment = await PaymentService.createPayment(userId, totalAmount, 'INR', PAYMENT_STATUS.PENDING, String(addressId), order?.id);
+        const payment = await PaymentService.createPayment(userId, {
+            price: totalAmount,
+            currencyCode,
+            currencySymbol,
+        }, PAYMENT_STATUS.PENDING, String(addressId), order?.id);
         
         await CartService.duplicateCartWithPaymentId(userId, String(payment?._id));
 
