@@ -203,7 +203,9 @@ class ProductService {
         if (!productData)
             throw new Error('Product not found');
         if (productData.length === 1)
-            return productData[0]?.inventory;
+            return {
+                [String(productData[0]?._id)]: productData[0]?.inventory,
+            };
         return productData.reduce((acc, item) => {
             acc[String(item._id)] = item?.inventory;
             return acc;

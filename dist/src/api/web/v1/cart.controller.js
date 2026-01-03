@@ -23,11 +23,11 @@ class CartController {
         }
         const { productId, quantity, customizedMedia } = validate.data;
         const productInventory = await product_1.default.getProductInventory([productId]);
-        if (typeof productInventory !== 'number')
+        if (typeof productInventory !== 'object' || !productInventory[String(productId)])
             return res.status(400).json({
                 message: 'Product not found',
             });
-        if (productInventory < quantity) {
+        if (productInventory[String(productId)] < quantity) {
             return res.status(400).json({
                 message: 'Product out of stock',
             });
