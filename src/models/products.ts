@@ -18,6 +18,7 @@ interface IProduct {
     customizations?: Media[];
     priceDetails?: Pricing;
     isFeatured?: boolean;
+    inventory: number;
 }
 
 const myCustomLabels = {
@@ -99,6 +100,10 @@ const schema = new Schema({
     },
     isFeatured: {
         type: Boolean,
+    },
+    inventory: {
+        type: Number,
+        default: 0,
     }
 }, {
     timestamps: true,

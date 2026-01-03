@@ -179,6 +179,7 @@ class ProductService {
             updatedAt: 1,
             categoryId: 1,
             type: 1,
+            inventory: 1,
         }).lean();
         if (product?.parentProductId) throw new Error('Product is a variant');
         const variants = await Products.find({
@@ -193,6 +194,7 @@ class ProductService {
             createdAt: 1,
             updatedAt: 1,
             groupingAttributes: 1,
+            inventory: 1,
         }).lean();
         return {
             product,

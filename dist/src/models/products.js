@@ -84,6 +84,10 @@ const schema = new mongoose_1.Schema({
     },
     isFeatured: {
         type: Boolean,
+    },
+    inventory: {
+        type: Number,
+        default: 0,
     }
 }, {
     timestamps: true,
