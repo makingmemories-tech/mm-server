@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import { AddToCartValidation, UpdateCartItemValidation } from "./validations/cart";
 import CartService from "../../../services/v1/cart";
 import { Types } from "mongoose";
+import ProductService from "../../../services/v1/product";
 
 class CartController {
     async addToCart(req: Request, res: Response) {
@@ -20,6 +21,14 @@ class CartController {
             });
         }
         const { productId, quantity, customizedMedia } = validate.data;
+
+        const productInventory = await ProductService.getProductInventory(productId);
+
+        if (productInventory < quantity) {
+            return res.status(400).json({
+                message: 'Product out of stock',
+            });
+        }
 
         await CartService.addProduct(userId, productId, quantity, customizedMedia);
 

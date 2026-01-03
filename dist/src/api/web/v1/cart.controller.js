@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const cart_1 = require("./validations/cart");
 const cart_2 = __importDefault(require("../../../services/v1/cart"));
 const mongoose_1 = require("mongoose");
+const product_1 = __importDefault(require("../../../services/v1/product"));
 class CartController {
     async addToCart(req, res) {
         const userId = req.user?._id;
@@ -21,6 +22,12 @@ class CartController {
             });
         }
         const { productId, quantity, customizedMedia } = validate.data;
+        const productInventory = await product_1.default.getProductInventory(productId);
+        if (productInventory < quantity) {
+            return res.status(400).json({
+                message: 'Product out of stock',
+            });
+        }
         await cart_2.default.addProduct(userId, productId, quantity, customizedMedia);
         res.status(200).json({
             message: 'Item added to cart successfully',

@@ -7,7 +7,7 @@ import mongoosePaginate from 'mongoose-paginate-v2';
 import { Media } from '../@types/media';
 import { Pricing } from '../@types/pricing';
 
-interface IProduct {
+export interface IProduct {
     categoryId?: string;
     type?: string;
     parentProductId?: string;

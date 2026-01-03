@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { Media } from "../../@types/media";
 import Cart from "../../models/cart";
+import { IProduct } from "../../models/products";
 
 class CartService {
     async addProduct(userId: string, productId: string, quantity: number, customizedMedia?: Media[]) {
@@ -13,7 +14,7 @@ class CartService {
     }
 
     async removeProduct(userId: string, productId: string) {
-        return await Cart.deleteOne({ userId, productId });
+        return await Cart.deleteOne({ userId, productId, paymentId: { $exists: false } });
     }
 
     async updateProduct(userId: string, productId: string, quantity?: number, addCustomizedMedia?: Media[], removeCustomizedMedia?: string[]) {
@@ -23,7 +24,7 @@ class CartService {
             _id: new Types.ObjectId(),
         }));
 
-        return await Cart.updateOne({ userId, productId }, [
+        return await Cart.updateOne({ userId, productId, paymentId: { $exists: false } }, [
             {
                 $set: {
                     quantity,
@@ -39,7 +40,7 @@ class CartService {
     }
 
     async getCart(userId: string) {
-        return await Cart.find({ userId }, {
+        const cartItems = await Cart.find({ userId, paymentId: { $exists: false } }, {
             userId: 1,
             productId: 1,
             quantity: 1,
@@ -47,12 +48,28 @@ class CartService {
             createdAt: 1,
             updatedAt: 1,
         }).populate('productId', {
-            title: 1,
-            media: {
-                $slice: 1,
-            },
+            _id: 1,
             priceDetails: 1,
         }).lean();
+
+        return cartItems.map((item) => {
+            const productData = (item?.productId as unknown) as Partial<IProduct> & { _id?: string };
+            return {
+                ...item,
+                productData: {
+                    _id: productData?._id,
+                    priceDetails: productData?.priceDetails,
+                },
+            };
+        });
+    }
+
+    async attachPaymentId(userId: string, paymentId: string) {
+        return await Cart.updateMany({ userId, paymentId: { $exists: false } }, {
+            $set: {
+                paymentId,
+            },
+        });
     }
 }
 

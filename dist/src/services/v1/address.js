@@ -44,5 +44,12 @@ class AddressService {
     async getAddresses(userId, skip, limit) {
         return await addresses_1.default.find({ userId }).skip(skip).limit(limit).lean();
     }
+    async validateDefaultAddress(userId) {
+        const defaultAddress = await addresses_1.default.exists({ userId, isDefault: true }).lean();
+        if (!defaultAddress || !defaultAddress?._id) {
+            throw new Error('Default address not found');
+        }
+        return defaultAddress?._id;
+    }
 }
 exports.default = new AddressService();

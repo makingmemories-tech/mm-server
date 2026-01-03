@@ -1,0 +1,49 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const mongoose_1 = require("mongoose");
+const auth_1 = __importDefault(require("../../../services/v1/auth"));
+const payment_1 = require("../../../utils/payment");
+const cart_1 = __importDefault(require("../../../services/v1/cart"));
+const _razorpay_1 = __importDefault(require("../../../services/v1/_razorpay"));
+const payment_2 = require("../../../constants/payment");
+const payment_3 = __importDefault(require("../../../services/v1/payment"));
+const address_1 = __importDefault(require("../../../services/v1/address"));
+class PaymentGatewayController {
+    async createOrder(req, res) {
+        const userId = req.user?._id;
+        if (!userId || !mongoose_1.Types.ObjectId.isValid(userId)) {
+            return res.status(401).json({
+                message: 'Unauthorized',
+            });
+        }
+        const userData = await auth_1.default.getUserById(userId);
+        const addressId = await address_1.default.validateDefaultAddress(userId);
+        const cartItems = await cart_1.default.getCart(userId);
+        const totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
+        const order = await _razorpay_1.default.createOrder({
+            amount: totalAmount * 100,
+            currency: 'INR',
+            notes: {
+                userId,
+            },
+        });
+        const payment = await payment_3.default.createPayment(userId, totalAmount, 'INR', payment_2.PAYMENT_STATUS.PENDING, String(addressId), order?.id);
+        const options = (0, payment_1.getRazorpayOptions)({
+            amount: totalAmount * 100,
+            currency: 'INR',
+            orderId: order?.id,
+            userDetails: {
+                email: userData?.email || '',
+            },
+        });
+        await cart_1.default.attachPaymentId(userId, String(payment?._id));
+        res.status(200).json({
+            options,
+            paymentId: payment?._id,
+        });
+    }
+}
+exports.default = new PaymentGatewayController();

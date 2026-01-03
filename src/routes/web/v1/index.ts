@@ -6,6 +6,7 @@ import ProductRoutes from './product';
 import CategoryRoutes from './category';
 import CartRoutes from './cart';
 import AddressRoutes from './address';
+import PaymentRoutes from './payment';
 
 const router = Router();
 
@@ -17,6 +18,7 @@ router.use('/api/v1/web',
     CategoryRoutes,
     CartRoutes,
     AddressRoutes,
+    PaymentRoutes,
 );
 
 export default router;

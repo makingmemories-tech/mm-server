@@ -19,8 +19,21 @@ const schema = new mongoose_1.Schema({
     },
     customizedMedia: {
         type: [media_1.MediaSchema],
+    },
+    paymentId: {
+        type: mongoose_1.Schema.Types.ObjectId,
+        ref: models_1.MODELS.PAYMENTS,
     }
 }, {
     timestamps: true,
+});
+schema.index({
+    userId: 1,
+    productId: 1,
+}, {
+    unique: true,
+    partialFilterExpression: {
+        paymentId: { $exists: false },
+    },
 });
 exports.default = (0, mongoose_1.model)(models_1.MODELS.CART, schema);

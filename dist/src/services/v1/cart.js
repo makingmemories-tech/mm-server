@@ -15,7 +15,7 @@ class CartService {
         }).save());
     }
     async removeProduct(userId, productId) {
-        return await cart_1.default.deleteOne({ userId, productId });
+        return await cart_1.default.deleteOne({ userId, productId, paymentId: { $exists: false } });
     }
     async updateProduct(userId, productId, quantity, addCustomizedMedia, removeCustomizedMedia) {
         const updatedRemoveCustomizedMedia = removeCustomizedMedia?.map((value) => new mongoose_1.Types.ObjectId(value)) || [];
@@ -23,7 +23,7 @@ class CartService {
             ...value,
             _id: new mongoose_1.Types.ObjectId(),
         }));
-        return await cart_1.default.updateOne({ userId, productId }, [
+        return await cart_1.default.updateOne({ userId, productId, paymentId: { $exists: false } }, [
             {
                 $set: {
                     quantity,
@@ -38,7 +38,7 @@ class CartService {
         ]);
     }
     async getCart(userId) {
-        return await cart_1.default.find({ userId }, {
+        const cartItems = await cart_1.default.find({ userId, paymentId: { $exists: false } }, {
             userId: 1,
             productId: 1,
             quantity: 1,
@@ -46,12 +46,26 @@ class CartService {
             createdAt: 1,
             updatedAt: 1,
         }).populate('productId', {
-            title: 1,
-            media: {
-                $slice: 1,
-            },
+            _id: 1,
             priceDetails: 1,
         }).lean();
+        return cartItems.map((item) => {
+            const productData = item?.productId;
+            return {
+                ...item,
+                productData: {
+                    _id: productData?._id,
+                    priceDetails: productData?.priceDetails,
+                },
+            };
+        });
+    }
+    async attachPaymentId(userId, paymentId) {
+        return await cart_1.default.updateMany({ userId, paymentId: { $exists: false } }, {
+            $set: {
+                paymentId,
+            },
+        });
     }
 }
 exports.default = new CartService();

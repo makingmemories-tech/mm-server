@@ -9,4 +9,5 @@ export const MODELS = {
     CONFIGS: 'configs',
     CART: 'cart',
     ADDRESSES: 'addresses',
+    PAYMENTS: 'payments',
 }

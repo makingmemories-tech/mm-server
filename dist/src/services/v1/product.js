@@ -196,5 +196,13 @@ class ProductService {
             updatedAt: 1,
         }).limit(4).lean();
     }
+    async getProductInventory(productId) {
+        const productData = await products_1.default.findOne({ _id: productId }, {
+            inventory: 1,
+        }).lean();
+        if (!productData)
+            throw new Error('Product not found');
+        return productData?.inventory;
+    }
 }
 exports.default = new ProductService();

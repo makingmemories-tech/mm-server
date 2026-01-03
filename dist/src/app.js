@@ -19,7 +19,15 @@ app.use((0, cors_1.default)({
     credentials: true,
 }));
 app.use(express_1.default.urlencoded({ extended: false }));
-app.use(express_1.default.json());
+app.use((req, res, next) => {
+    const bypassPaths = ['/api/v1/webhook/razorpay'];
+    if (bypassPaths.includes(req.path)) {
+        next();
+    }
+    else {
+        express_1.default.json()(req, res, next);
+    }
+});
 app.use((0, cookie_parser_1.default)());
 app.use(index_1.default);
 app.use(error_1.catchAllErrors);

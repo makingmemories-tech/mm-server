@@ -18,9 +18,23 @@ const schema = new Schema({
     },
     customizedMedia: {
         type: [MediaSchema],
+    },
+    paymentId: {
+        type: Schema.Types.ObjectId,
+        ref: MODELS.PAYMENTS,
     }
 }, {
     timestamps: true,
 });
+
+schema.index({
+    userId: 1,
+    productId: 1,
+}, {
+    unique: true,
+    partialFilterExpression: {
+        paymentId: { $exists: false },
+    },
+})
 
 export default model(MODELS.CART, schema);
