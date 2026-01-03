@@ -9,9 +9,8 @@ const validateRazorpayWebhook = (req: Request, res: Response, next: NextFunction
             message: 'Signature is required',
         });
     }
-
     const hmac = crypto.createHmac('sha256', Env.RAZORPAY_WEBHOOK_SECRET || '');
-    hmac.update(JSON.stringify(req.body));
+    hmac.update(req.body);
     const calculatedSignature = hmac.digest('hex');
     if (calculatedSignature !== signature) {
         return res.status(400).json({

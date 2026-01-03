@@ -20,13 +20,11 @@ app.use((0, cors_1.default)({
 }));
 app.use(express_1.default.urlencoded({ extended: false }));
 app.use((req, res, next) => {
-    const bypassPaths = ['/api/v1/webhook/razorpay'];
-    if (bypassPaths.includes(req.path)) {
-        next();
+    const rawBodyPaths = ['/api/v1/webhook/razorpay'];
+    if (rawBodyPaths.includes(req.path)) {
+        return express_1.default.raw({ type: 'application/json' })(req, res, next);
     }
-    else {
-        express_1.default.json()(req, res, next);
-    }
+    return express_1.default.json()(req, res, next);
 });
 app.use((0, cookie_parser_1.default)());
 app.use(index_1.default);
