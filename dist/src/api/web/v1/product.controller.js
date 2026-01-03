@@ -85,11 +85,6 @@ class ProductController {
         const result = await product_1.default.getProductDetails(productId);
         const { inventory, ...restProductData } = result?.product || {};
         const variants = result?.variants;
-        if (!variants || variants.length === 0) {
-            return res.status(200).json({
-                product: restProductData,
-            });
-        }
         const attributes = await attribute_1.default.getAttributesByProductId(productId);
         res.status(200).json({
             product: {
