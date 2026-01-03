@@ -8,5 +8,5 @@ const order_controller_1 = __importDefault(require("../../../api/web/v1/order.co
 const auth_1 = require("../../../middlewares/auth");
 const router = (0, express_1.Router)();
 router.get('/orders', auth_1.validateAccessToken, order_controller_1.default.getOrders);
-router.get('/orders/:orderId/products', auth_1.validateAccessToken, order_controller_1.default.getAssociatedProducts);
+router.get('/order/:orderId/products', auth_1.validateAccessToken, order_controller_1.default.getAssociatedProducts);
 exports.default = router;

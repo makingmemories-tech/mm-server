@@ -5,6 +5,6 @@ import { validateAccessToken } from "../../../middlewares/auth";
 const router = Router();
 
 router.get('/orders', validateAccessToken, OrderController.getOrders);
-router.get('/orders/:orderId/products', validateAccessToken, OrderController.getAssociatedProducts);
+router.get('/order/:orderId/products', validateAccessToken, OrderController.getAssociatedProducts);
 
 export default router;

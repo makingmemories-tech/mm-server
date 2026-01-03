@@ -118,9 +118,10 @@ class CartService {
         const parentProductIds = cartItems.map((item) => item?.productId?.parentProductId).filter((id) => id !== null && id !== undefined);
         const productDetails = (parentProductIds.length > 0 && includeProductDetails) ? await product_1.default.getProductsByIds(parentProductIds) : [];
         return cartItems.map((item) => {
-            const productData = item?.productId;
+            const { productId, ...restItem } = item;
+            const productData = productId;
             return {
-                ...item,
+                ...restItem,
                 productData: {
                     _id: productData?._id,
                     priceDetails: productData?.priceDetails,

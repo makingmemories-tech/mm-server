@@ -127,9 +127,13 @@ class CartService {
         const productDetails = (parentProductIds.length > 0 && includeProductDetails) ? await ProductService.getProductsByIds(parentProductIds) : [];
 
         return cartItems.map((item) => {
-            const productData = (item?.productId as unknown) as Partial<IProduct> & { _id?: string };
+            const {
+                productId,
+                ...restItem
+            } = item;
+            const productData = (productId as unknown) as Partial<IProduct> & { _id?: string };
             return {
-                ...item,
+                ...restItem,
                 productData: {
                     _id: productData?._id,
                     priceDetails: productData?.priceDetails,
