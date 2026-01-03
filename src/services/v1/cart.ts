@@ -39,7 +39,7 @@ class CartService {
         ]);
     }
 
-    async getCart(userId: string) {
+    async getCart(userId: string, includeProductInventory = false) {
         const cartItems = await Cart.find({ userId, paymentId: { $exists: false } }, {
             userId: 1,
             productId: 1,
@@ -50,6 +50,7 @@ class CartService {
         }).populate('productId', {
             _id: 1,
             priceDetails: 1,
+            inventory: includeProductInventory ? 1 : 0,
         }).lean();
 
         return cartItems.map((item) => {
@@ -59,6 +60,7 @@ class CartService {
                 productData: {
                     _id: productData?._id,
                     priceDetails: productData?.priceDetails,
+                    inventory: productData?.inventory,
                 },
             };
         });
