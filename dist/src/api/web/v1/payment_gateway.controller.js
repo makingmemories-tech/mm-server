@@ -39,7 +39,6 @@ class PaymentGatewayController {
                 email: userData?.email || '',
             },
         });
-        await cart_1.default.attachPaymentId(userId, String(payment?._id));
         res.status(200).json({
             options,
             paymentId: payment?._id,

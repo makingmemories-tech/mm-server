@@ -235,6 +235,14 @@ class ProductService {
         if (!productData) throw new Error('Product not found');
         return productData?.inventory;
     }
+
+    async updateProductInventory(productId: string, quantity: number) {
+        return await Products.updateOne({ _id: productId }, {
+            $inc: {
+                inventory: -1 * quantity,
+            },
+        });
+    }
 }
 
 export default new ProductService();

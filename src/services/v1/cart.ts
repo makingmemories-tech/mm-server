@@ -71,6 +71,23 @@ class CartService {
             },
         });
     }
+
+    async detachPaymentId(userId: string, paymentId: string) {
+        return await Cart.updateMany({ userId, paymentId }, {
+            $unset: {
+                paymentId: "",
+            },
+        });
+    }
+
+    async getCartByPaymentIdAndUserId(paymentId: string, userId: string) {
+        return await Cart.find({ paymentId, userId }, {
+            _id: 1,
+            userId: 1,
+            productId: 1,
+            quantity: 1,
+        }).lean();
+    }
 }
 
 export default new CartService();

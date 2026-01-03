@@ -42,8 +42,6 @@ class PaymentGatewayController {
             },
         });
 
-        await CartService.attachPaymentId(userId, String(payment?._id));
-
         res.status(200).json({
             options,
             paymentId: payment?._id,

@@ -67,5 +67,20 @@ class CartService {
             },
         });
     }
+    async detachPaymentId(userId, paymentId) {
+        return await cart_1.default.updateMany({ userId, paymentId }, {
+            $unset: {
+                paymentId: "",
+            },
+        });
+    }
+    async getCartByPaymentIdAndUserId(paymentId, userId) {
+        return await cart_1.default.find({ paymentId, userId }, {
+            _id: 1,
+            userId: 1,
+            productId: 1,
+            quantity: 1,
+        }).lean();
+    }
 }
 exports.default = new CartService();

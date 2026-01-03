@@ -15,5 +15,14 @@ class PaymentService {
             razorpayOrderId,
         }).save());
     }
+    async updatePaymentStatus(orderId, status) {
+        return await payment_1.default.findOneAndUpdate({ razorpayOrderId: orderId }, {
+            $set: {
+                status,
+            },
+        }, {
+            new: true,
+        });
+    }
 }
 exports.default = new PaymentService();
