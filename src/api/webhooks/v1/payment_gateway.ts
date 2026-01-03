@@ -32,7 +32,7 @@ class PaymentGatewayWebhook {
                                                 productId: item?.productData?._id,
                                                 quantity: item?.quantity,
                                             } : null)).filter((item) => item !== null);
-                                            await ProductService.bulkUpdateProductInventory(productData);
+                                            if (productData.length === cartItems.length) await ProductService.bulkUpdateProductInventory(productData);
                                         }
                                     }
                                 }

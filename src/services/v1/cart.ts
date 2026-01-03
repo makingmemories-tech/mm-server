@@ -50,7 +50,9 @@ class CartService {
         }).populate('productId', {
             _id: 1,
             priceDetails: 1,
-            inventory: includeProductInventory ? 1 : 0,
+            ...(includeProductInventory ? {
+                inventory: 1,
+            } : {}),
         }).lean();
 
         return cartItems.map((item) => {
