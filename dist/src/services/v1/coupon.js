@@ -9,7 +9,7 @@ const order_1 = __importDefault(require("../../models/order"));
 const cart_1 = __importDefault(require("./cart"));
 const coupon_1 = require("../../constants/coupon");
 class CouponService {
-    async createCoupon({ discountType, value, maxDiscount, minOrderValue, usageLimit, perUserLimit, applicableProducts, applicableCategories, startDate, expiryDate, isActive, }) {
+    async createCoupon({ discountType, value, maxDiscount, minOrderValue, usageLimit, perUserLimit, applicableProducts, applicableCategories, applicableUsers, startDate, expiryDate, isActive, }) {
         return await (new coupons_1.default({
             discountType,
             value,
@@ -19,6 +19,7 @@ class CouponService {
             perUserLimit,
             applicableProducts,
             applicableCategories,
+            applicableUsers,
             startDate,
             expiryDate,
             isActive,

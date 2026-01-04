@@ -16,6 +16,7 @@ class CouponService {
         perUserLimit,
         applicableProducts,
         applicableCategories,
+        applicableUsers,
         startDate,
         expiryDate,
         isActive,
@@ -28,6 +29,7 @@ class CouponService {
         perUserLimit?: number;
         applicableProducts?: string[];
         applicableCategories?: string[];
+        applicableUsers?: string[];
         startDate?: Date;
         expiryDate?: Date;
         isActive?: boolean;
@@ -41,6 +43,7 @@ class CouponService {
             perUserLimit,
             applicableProducts,
             applicableCategories,
+            applicableUsers,
             startDate,
             expiryDate,
             isActive,

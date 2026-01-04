@@ -9,11 +9,16 @@ class PromoCodeService {
         return await (new promo_codes_1.default({
             code,
             couponId,
-            settings,
+            settings: {
+                redemptionCount: (typeof settings?.redemptionLimit === 'number' && settings?.redemptionLimit > 0) ? (settings?.redemptionCount ?? 0) : settings?.redemptionCount,
+                redemptionLimit: settings?.redemptionLimit ?? 0,
+                expirationDate: settings?.expirationDate ?? undefined,
+            },
         }).save());
     }
     async validatePromoCode(promoCodeId) {
         const promoCode = await promo_codes_1.default.findOne({ _id: promoCodeId }, {
+            _id: 1,
             code: 1,
             couponId: 1,
             settings: 1,

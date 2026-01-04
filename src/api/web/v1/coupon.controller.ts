@@ -26,7 +26,7 @@ class CouponController {
         const { coupon, cartItems } = couponData;
         const totalPrice = cartItems?.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price ?? 0) * (item?.quantity ?? 0)), 0) ?? 0;
         
-        const discountedPrice = CouponService.calculateDiscount({
+        const discountedPrice = totalPrice - CouponService.calculateDiscount({
             discountType: coupon.discountType,
             value: coupon.value,
             maxDiscount: coupon.maxDiscount ?? undefined,
@@ -35,6 +35,7 @@ class CouponController {
         return res.status(200).json({
             message: 'Promo code validated successfully',
             data: {
+                promoCodeId: promoCodeData._id,
                 discountType: coupon.discountType,
                 value: coupon.value,
                 maxDiscount: coupon.maxDiscount,
