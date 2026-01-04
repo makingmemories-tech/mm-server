@@ -10,7 +10,6 @@ class PromoCodeService {
         code: string;
         couponId: string;
         settings?: {
-            redemptionCount?: number;
             redemptionLimit?: number;
             expirationDate?: Date;
         };
@@ -19,9 +18,8 @@ class PromoCodeService {
             code,
             couponId,
             settings: {
-                redemptionCount: (typeof settings?.redemptionLimit === 'number' && settings?.redemptionLimit > 0) ? (settings?.redemptionCount ?? 0) : settings?.redemptionCount,
-                redemptionLimit: settings?.redemptionLimit ?? 0,
-                expirationDate: settings?.expirationDate ?? undefined,
+                redemptionLimit: settings?.redemptionLimit,
+                expirationDate: settings?.expirationDate,
             },
         }).save());
     }

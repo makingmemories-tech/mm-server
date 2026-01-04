@@ -36,7 +36,6 @@ const CreatePromoCodeValidation = zod_1.default.object({
         message: 'Invalid coupon ID',
     }),
     settings: zod_1.default.object({
-        redemptionCount: zod_1.default.number().optional(),
         redemptionLimit: zod_1.default.number().optional(),
         expirationDate: zod_1.default.coerce.date().optional(),
     }).optional(),
