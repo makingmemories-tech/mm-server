@@ -20,6 +20,7 @@ const schema = new mongoose_1.Schema({
     applicableProducts: [mongoose_1.Schema.Types.ObjectId],
     applicableCategories: [mongoose_1.Schema.Types.ObjectId],
     applicableUsers: [mongoose_1.Schema.Types.ObjectId],
+    applicableOnlyFirstOrder: Boolean,
     startDate: Date,
     expiryDate: Date,
     isActive: Boolean,

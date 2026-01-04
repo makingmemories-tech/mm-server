@@ -13,7 +13,12 @@ class CouponController {
                 message: 'Promo code is required',
             });
         }
-        const promoCodeData = await promo_codes_1.default.validatePromoCode(promoCode);
+        if (typeof promoCode !== 'string') {
+            return res.status(400).json({
+                message: 'Promo code must be a string',
+            });
+        }
+        const promoCodeData = await promo_codes_1.default.validatePromoCodeByCode(promoCode);
         if (!promoCodeData) {
             return res.status(400).json({
                 message: 'Invalid promo code',

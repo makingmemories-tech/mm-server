@@ -72,7 +72,7 @@ class PaymentGatewayController {
         let totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
         let appliedCouponId = undefined;
         if (appliedPromoCodeId) {
-            const promoCodeData = await promo_codes_1.default.validatePromoCode(appliedPromoCodeId);
+            const promoCodeData = await promo_codes_1.default.validatePromoCodeById(appliedPromoCodeId);
             if (!promoCodeData) {
                 return res.status(400).json({
                     message: 'Invalid applied promo code',

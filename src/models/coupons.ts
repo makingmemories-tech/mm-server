@@ -19,6 +19,7 @@ const schema = new Schema({
     applicableProducts: [Schema.Types.ObjectId],
     applicableCategories: [Schema.Types.ObjectId],
     applicableUsers: [Schema.Types.ObjectId],
+    applicableOnlyFirstOrder: Boolean,
     startDate: Date,
     expiryDate: Date,
     isActive: Boolean,

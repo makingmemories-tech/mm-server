@@ -67,6 +67,10 @@ class CouponService {
                 const usageCount = await order.countDocuments({ appliedCouponId: couponId, userId });
                 if (usageCount >= coupon.perUserLimit) throw new Error('Coupon has reached its per user limit');
             }
+            if (typeof coupon.applicableOnlyFirstOrder === 'boolean' && coupon.applicableOnlyFirstOrder) {
+                const orderCount = await order.countDocuments({ appliedCouponId: couponId, userId });
+                if (orderCount > 0) throw new Error('Coupon is not applicable to this user');
+            }
             const cartItemsData = (cartItems && cartItems.length > 0) ? cartItems : await CartService.getCart(userId);
             if (typeof coupon.minOrderValue === 'number' && coupon.minOrderValue > 0) {
                 const totalPrice = cartItemsData.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price ?? 0) * (item?.quantity ?? 0)), 0);

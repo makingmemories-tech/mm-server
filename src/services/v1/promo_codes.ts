@@ -25,7 +25,23 @@ class PromoCodeService {
         }).save());
     }
 
-    async validatePromoCode(promoCodeId: string) {
+    async validatePromoCodeByCode(code: string) {
+        const promoCode = await PromoCodes.findOne({ code: code.toUpperCase() }, {
+            _id: 1,
+            code: 1,
+            couponId: 1,
+            settings: 1,
+            createdAt: 1,
+            updatedAt: 1,
+        }).lean();
+        if (!promoCode) throw new Error('Promo code not found');
+        if (promoCode.settings.redemptionLimit && promoCode.settings.redemptionLimit === 0) throw new Error('Promo code has no redemption limit');
+        if (promoCode.settings.expirationDate && promoCode.settings.expirationDate < new Date()) throw new Error('Promo code has expired');
+        if (promoCode.settings.redemptionCount && promoCode.settings.redemptionCount >= promoCode.settings.redemptionLimit) throw new Error('Promo code has reached its redemption limit');
+        return promoCode;
+    }
+
+    async validatePromoCodeById(promoCodeId: string) {
         const promoCode = await PromoCodes.findOne({ _id: promoCodeId }, {
             _id: 1,
             code: 1,
