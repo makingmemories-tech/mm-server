@@ -5,8 +5,7 @@ interface IPromoCode {
     code: string;
     couponId: Types.ObjectId;
     settings: {
-        redemptionCount?: number;
-        redemptionLimit: number;
+        redemptionLimit?: number;
         expirationDate?: Date;
     };
 }
@@ -25,11 +24,7 @@ const schema = new Schema<IPromoCode>({
         required: true,
     },
     settings: {
-        redemptionCount: Number,
-        redemptionLimit: {
-            type: Number,
-            default: 0,
-        },
+        redemptionLimit: Number,
         expirationDate: Date,
     },
 }, {

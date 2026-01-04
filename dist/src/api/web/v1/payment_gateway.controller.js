@@ -70,7 +70,7 @@ class PaymentGatewayController {
             });
         }
         let totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
-        let appliedCouponId = undefined;
+        let appliedCouponData = undefined;
         if (appliedPromoCodeId) {
             const promoCodeData = await promo_codes_1.default.validatePromoCodeById(appliedPromoCodeId);
             if (!promoCodeData) {
@@ -91,7 +91,10 @@ class PaymentGatewayController {
                 maxDiscount: coupon.maxDiscount ?? undefined,
             }, totalAmount);
             totalAmount = totalAmount - discountedPrice;
-            appliedCouponId = String(promoCodeData.couponId);
+            appliedCouponData = {
+                appliedCouponId: String(promoCodeData.couponId),
+                appliedPromoCodeId: String(promoCodeData._id),
+            };
         }
         const currencyCode = 'INR';
         const currencySymbol = (0, currency_symbol_map_1.default)(currencyCode);
@@ -112,7 +115,7 @@ class PaymentGatewayController {
             price: totalAmount,
             currencyCode,
             currencySymbol,
-        }, payment_2.PAYMENT_STATUS.PENDING, String(addressId), order?.id, appliedCouponId);
+        }, payment_2.PAYMENT_STATUS.PENDING, String(addressId), order?.id, appliedCouponData);
         await cart_1.default.duplicateCartWithPaymentId(userId, String(payment?._id));
         const options = (0, payment_1.getRazorpayOptions)({
             amount: totalAmount * 100,

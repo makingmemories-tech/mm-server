@@ -3,14 +3,18 @@ import { PAYMENT_STATUS } from "../../constants/payment";
 import Payments from "../../models/payment";
 
 class PaymentService {
-    async createPayment(userId: string, priceDetails: Pricing, status: string, addressId: string, razorpayOrderId: string, appliedCouponId?: string) {
+    async createPayment(userId: string, priceDetails: Pricing, status: string, addressId: string, razorpayOrderId: string, couponData?: {
+        appliedCouponId: string,
+        appliedPromoCodeId: string,
+    }) {
         return await (new Payments({
             userId,
             priceDetails,
             status,
             addressId,
             razorpayOrderId,
-            appliedCouponId,
+            appliedCouponId: couponData?.appliedCouponId,
+            appliedPromoCodeId: couponData?.appliedPromoCodeId,
         }).save());
     }
 

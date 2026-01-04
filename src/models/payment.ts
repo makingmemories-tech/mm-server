@@ -31,6 +31,10 @@ const schema = new Schema({
         type: Schema.Types.ObjectId,
         ref: MODELS.COUPONS,
     },
+    appliedPromoCodeId: {
+        type: Schema.Types.ObjectId,
+        ref: MODELS.PROMO_CODES,
+    },
 }, {
     timestamps: true,
 });

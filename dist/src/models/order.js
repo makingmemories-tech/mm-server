@@ -46,6 +46,10 @@ const schema = new mongoose_1.Schema({
     shippingLink: {
         type: String,
     },
+    appliedPromoCodeId: {
+        type: mongoose_1.Schema.Types.ObjectId,
+        ref: models_1.MODELS.PROMO_CODES,
+    },
     appliedCouponId: {
         type: mongoose_1.Schema.Types.ObjectId,
         ref: models_1.MODELS.COUPONS,

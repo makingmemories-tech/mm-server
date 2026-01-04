@@ -16,11 +16,7 @@ const schema = new mongoose_1.Schema({
         required: true,
     },
     settings: {
-        redemptionCount: Number,
-        redemptionLimit: {
-            type: Number,
-            default: 0,
-        },
+        redemptionLimit: Number,
         expirationDate: Date,
     },
 }, {

@@ -53,6 +53,10 @@ const schema = new Schema({
     shippingLink: {
         type: String,
     },
+    appliedPromoCodeId: {
+        type: Schema.Types.ObjectId,
+        ref: MODELS.PROMO_CODES,
+    },
     appliedCouponId: {
         type: Schema.Types.ObjectId,
         ref: MODELS.COUPONS,

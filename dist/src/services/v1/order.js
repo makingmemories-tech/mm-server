@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const order_1 = __importDefault(require("../../models/order"));
 class OrderService {
-    async createOrder(userId, paymentId, addressId, priceDetails, totalItems, appliedCouponId) {
+    async createOrder(userId, paymentId, addressId, priceDetails, totalItems, appliedCouponId, appliedPromoCodeId) {
         return await (new order_1.default({
             userId,
             paymentId,
@@ -13,6 +13,7 @@ class OrderService {
             priceDetails,
             totalItems,
             appliedCouponId,
+            appliedPromoCodeId,
         }).save());
     }
     async getOrders(userId, skip, limit) {

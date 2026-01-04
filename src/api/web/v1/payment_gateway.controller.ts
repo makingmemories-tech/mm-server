@@ -80,7 +80,7 @@ class PaymentGatewayController {
 
         
         let totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
-        let appliedCouponId = undefined;
+        let appliedCouponData = undefined;
         if (appliedPromoCodeId) {
             const promoCodeData = await PromoCodeService.validatePromoCodeById(appliedPromoCodeId);
             if (!promoCodeData) {
@@ -103,7 +103,10 @@ class PaymentGatewayController {
                 maxDiscount: coupon.maxDiscount ?? undefined,
             }, totalAmount);
             totalAmount = totalAmount - discountedPrice;
-            appliedCouponId = String(promoCodeData.couponId);
+            appliedCouponData = {
+                appliedCouponId: String(promoCodeData.couponId),
+                appliedPromoCodeId: String(promoCodeData._id),
+            };
         }
         
         const currencyCode = 'INR';
@@ -128,7 +131,7 @@ class PaymentGatewayController {
             price: totalAmount,
             currencyCode,
             currencySymbol,
-        }, PAYMENT_STATUS.PENDING, String(addressId), order?.id, appliedCouponId);
+        }, PAYMENT_STATUS.PENDING, String(addressId), order?.id, appliedCouponData);
         
         await CartService.duplicateCartWithPaymentId(userId, String(payment?._id));
 

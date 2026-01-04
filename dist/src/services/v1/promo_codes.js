@@ -3,6 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+const order_1 = __importDefault(require("../../models/order"));
 const promo_codes_1 = __importDefault(require("../../models/promo_codes"));
 class PromoCodeService {
     async createPromoCode({ code, couponId, settings, }) {
@@ -27,12 +28,15 @@ class PromoCodeService {
         }).lean();
         if (!promoCode)
             throw new Error('Promo code not found');
-        if (promoCode.settings.redemptionLimit && promoCode.settings.redemptionLimit === 0)
+        if (typeof promoCode.settings.redemptionLimit === 'number' && promoCode.settings.redemptionLimit === 0)
             throw new Error('Promo code has no redemption limit');
         if (promoCode.settings.expirationDate && promoCode.settings.expirationDate < new Date())
             throw new Error('Promo code has expired');
-        if (promoCode.settings.redemptionCount && promoCode.settings.redemptionCount >= promoCode.settings.redemptionLimit)
-            throw new Error('Promo code has reached its redemption limit');
+        if (typeof promoCode.settings.redemptionLimit === 'number' && promoCode.settings.redemptionLimit > 0) {
+            const redemptionCount = await order_1.default.countDocuments({ appliedPromoCodeId: String(promoCode._id) });
+            if (redemptionCount >= promoCode.settings.redemptionLimit)
+                throw new Error('Promo code has reached its redemption limit');
+        }
         return promoCode;
     }
     async validatePromoCodeById(promoCodeId) {
@@ -46,12 +50,15 @@ class PromoCodeService {
         }).lean();
         if (!promoCode)
             throw new Error('Promo code not found');
-        if (promoCode.settings.redemptionLimit && promoCode.settings.redemptionLimit === 0)
+        if (typeof promoCode.settings.redemptionLimit === 'number' && promoCode.settings.redemptionLimit === 0)
             throw new Error('Promo code has no redemption limit');
         if (promoCode.settings.expirationDate && promoCode.settings.expirationDate < new Date())
             throw new Error('Promo code has expired');
-        if (promoCode.settings.redemptionCount && promoCode.settings.redemptionCount >= promoCode.settings.redemptionLimit)
-            throw new Error('Promo code has reached its redemption limit');
+        if (typeof promoCode.settings.redemptionLimit === 'number' && promoCode.settings.redemptionLimit > 0) {
+            const redemptionCount = await order_1.default.countDocuments({ appliedPromoCodeId: promoCodeId });
+            if (redemptionCount >= promoCode.settings.redemptionLimit)
+                throw new Error('Promo code has reached its redemption limit');
+        }
         return promoCode;
     }
 }

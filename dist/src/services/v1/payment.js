@@ -6,14 +6,15 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const payment_1 = require("../../constants/payment");
 const payment_2 = __importDefault(require("../../models/payment"));
 class PaymentService {
-    async createPayment(userId, priceDetails, status, addressId, razorpayOrderId, appliedCouponId) {
+    async createPayment(userId, priceDetails, status, addressId, razorpayOrderId, couponData) {
         return await (new payment_2.default({
             userId,
             priceDetails,
             status,
             addressId,
             razorpayOrderId,
-            appliedCouponId,
+            appliedCouponId: couponData?.appliedCouponId,
+            appliedPromoCodeId: couponData?.appliedPromoCodeId,
         }).save());
     }
     async updatePaymentStatus(orderId, status) {

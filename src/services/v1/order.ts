@@ -2,7 +2,7 @@ import { Pricing } from "../../@types/pricing";
 import Orders from "../../models/order";
 
 class OrderService {
-    async createOrder(userId: string, paymentId: string, addressId: string, priceDetails: Pricing, totalItems: number, appliedCouponId?: string) {
+    async createOrder(userId: string, paymentId: string, addressId: string, priceDetails: Pricing, totalItems: number, appliedCouponId?: string, appliedPromoCodeId?: string) {
         return await (new Orders({
             userId,
             paymentId,
@@ -10,6 +10,7 @@ class OrderService {
             priceDetails,
             totalItems,
             appliedCouponId,
+            appliedPromoCodeId,
         }).save());
     }
 
