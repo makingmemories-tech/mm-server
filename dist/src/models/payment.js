@@ -28,6 +28,10 @@ const schema = new mongoose_1.Schema({
         ref: models_1.MODELS.ADDRESSES,
         required: true,
     },
+    appliedCouponId: {
+        type: mongoose_1.Schema.Types.ObjectId,
+        ref: models_1.MODELS.COUPONS,
+    },
 }, {
     timestamps: true,
 });

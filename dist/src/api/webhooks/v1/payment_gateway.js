@@ -32,7 +32,7 @@ class PaymentGatewayWebhook {
                                         } : null)).filter((item) => item !== null);
                                         if (productData.length === cartItems.length) {
                                             await product_1.default.bulkUpdateProductInventory(productData);
-                                            await order_1.default.createOrder(String(userId), String(dbPaymentId), String(paymentData?.addressId), paymentData?.priceDetails, productData.length);
+                                            await order_1.default.createOrder(String(userId), String(dbPaymentId), String(paymentData?.addressId), paymentData?.priceDetails, productData.length, paymentData?.appliedCouponId ? String(paymentData?.appliedCouponId) : undefined);
                                         }
                                     }
                                 }

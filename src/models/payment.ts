@@ -27,6 +27,10 @@ const schema = new Schema({
         ref: MODELS.ADDRESSES,
         required: true,
     },
+    appliedCouponId: {
+        type: Schema.Types.ObjectId,
+        ref: MODELS.COUPONS,
+    },
 }, {
     timestamps: true,
 });

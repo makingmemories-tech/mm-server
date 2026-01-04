@@ -34,16 +34,12 @@ const schema = new mongoose_1.Schema({
     categoryId: {
         type: mongoose_1.Schema.Types.ObjectId,
         ref: models_1.MODELS.CATEGORIES,
-        required: function () {
-            return this.parentProductId === null || this.parentProductId === undefined;
-        },
+        required: true
     },
     type: {
         type: String,
         enum: Object.values(products_1.PRODUCT_TYPE),
-        required: function () {
-            return this.parentProductId === null || this.parentProductId === undefined;
-        },
+        required: true
     },
     parentProductId: {
         type: mongoose_1.Schema.Types.ObjectId,

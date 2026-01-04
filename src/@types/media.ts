@@ -1,10 +1,12 @@
+import { Types } from "mongoose";
+
 export interface Media {
-    _id?: string;
-    url: string;
-    key?: string;
+    _id?: string | Types.ObjectId;
+    url?: string | null;
+    key?: string | null;
     dimensions?: {
-        width?: number;
-        height?: number;
-    };
-    isThumbnail?: boolean;
+        width?: number | null;
+        height?: number | null;
+    } | null;
+    isThumbnail?: boolean | null;
 }

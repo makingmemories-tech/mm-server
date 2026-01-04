@@ -48,6 +48,8 @@ class ProductService {
             ...options,
             parentProductId,
             groupingAttributes,
+            categoryId: product.categoryId,
+            type: product.type,
         }).save());
     }
 

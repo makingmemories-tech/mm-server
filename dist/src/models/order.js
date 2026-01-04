@@ -46,6 +46,12 @@ const schema = new mongoose_1.Schema({
     shippingLink: {
         type: String,
     },
+    appliedCouponId: {
+        type: mongoose_1.Schema.Types.ObjectId,
+        ref: models_1.MODELS.COUPONS,
+    },
+}, {
+    timestamps: true,
 });
 schema.plugin(mongoose_paginate_v2_1.default);
 exports.default = (0, mongoose_1.model)(models_1.MODELS.ORDERS, schema);

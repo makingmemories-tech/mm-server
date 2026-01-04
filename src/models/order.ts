@@ -53,6 +53,12 @@ const schema = new Schema({
     shippingLink: {
         type: String,
     },
+    appliedCouponId: {
+        type: Schema.Types.ObjectId,
+        ref: MODELS.COUPONS,
+    },
+}, {
+    timestamps: true,
 });
 
 schema.plugin(mongoosePaginate);

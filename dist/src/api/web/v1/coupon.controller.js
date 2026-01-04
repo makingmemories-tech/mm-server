@@ -1,0 +1,47 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const promo_codes_1 = __importDefault(require("../../../services/v1/promo_codes"));
+const coupon_1 = __importDefault(require("../../../services/v1/coupon"));
+class CouponController {
+    async validatePromoCode(req, res) {
+        const { promoCode } = req.query || {};
+        if (!promoCode) {
+            return res.status(400).json({
+                message: 'Promo code is required',
+            });
+        }
+        const promoCodeData = await promo_codes_1.default.validatePromoCode(promoCode);
+        if (!promoCodeData) {
+            return res.status(400).json({
+                message: 'Invalid promo code',
+            });
+        }
+        const couponData = await coupon_1.default.validateCoupon(String(promoCodeData.couponId), req.user?._id);
+        if (!couponData) {
+            return res.status(400).json({
+                message: 'Invalid coupon',
+            });
+        }
+        const { coupon, cartItems } = couponData;
+        const totalPrice = cartItems?.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price ?? 0) * (item?.quantity ?? 0)), 0) ?? 0;
+        const discountedPrice = coupon_1.default.calculateDiscount({
+            discountType: coupon.discountType,
+            value: coupon.value,
+            maxDiscount: coupon.maxDiscount ?? undefined,
+        }, totalPrice);
+        return res.status(200).json({
+            message: 'Promo code validated successfully',
+            data: {
+                discountType: coupon.discountType,
+                value: coupon.value,
+                maxDiscount: coupon.maxDiscount,
+                minOrderValue: coupon.minOrderValue,
+                discountedPrice,
+            },
+        });
+    }
+}
+exports.default = new CouponController();

@@ -3,6 +3,7 @@ import { Media } from "../../@types/media";
 import Cart from "../../models/cart";
 import { IProduct } from "../../models/products";
 import ProductService from "./product";
+import { CartItem } from "../../@types/cart";
 
 class CartService {
     async addProduct(userId: string, productId: string, quantity: number, customizedMedia?: Media[]) {
@@ -40,7 +41,7 @@ class CartService {
         ]);
     }
 
-    async getCart(userId: string, includeProductInventory = false) {
+    async getCart(userId: string, includeProductInventory = false): Promise<CartItem[]> {
         const cartItems = await Cart.find({ userId, paymentId: { $exists: false } }, {
             userId: 1,
             productId: 1,
@@ -50,6 +51,7 @@ class CartService {
             updatedAt: 1,
         }).populate('productId', {
             _id: 1,
+            categoryId: 1,
             priceDetails: 1,
             ...(includeProductInventory ? {
                 inventory: 1,
@@ -57,11 +59,18 @@ class CartService {
         }).lean();
 
         return cartItems.map((item) => {
-            const productData = (item?.productId as unknown) as Partial<IProduct> & { _id?: string };
+            const {
+                productId,
+                ...restItem
+            } = item;
+            const quantity = restItem?.quantity ?? 0;
+            const productData = (productId as unknown) as Partial<IProduct> & { _id?: string };
             return {
-                ...item,
+                ...restItem,
+                quantity,
                 productData: {
                     _id: productData?._id,
+                    categoryId: productData?.categoryId,
                     priceDetails: productData?.priceDetails,
                     inventory: productData?.inventory,
                 },

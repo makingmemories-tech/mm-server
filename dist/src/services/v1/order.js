@@ -5,13 +5,14 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const order_1 = __importDefault(require("../../models/order"));
 class OrderService {
-    async createOrder(userId, paymentId, addressId, priceDetails, totalItems) {
+    async createOrder(userId, paymentId, addressId, priceDetails, totalItems, appliedCouponId) {
         return await (new order_1.default({
             userId,
             paymentId,
             addressId,
             priceDetails,
             totalItems,
+            appliedCouponId,
         }).save());
     }
     async getOrders(userId, skip, limit) {
@@ -31,6 +32,7 @@ class OrderService {
                 priceDetails: 1,
                 totalItems: 1,
                 createdAt: 1,
+                shippingLink: 1,
             },
         });
     }

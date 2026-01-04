@@ -11,4 +11,6 @@ export const MODELS = {
     ADDRESSES: 'addresses',
     PAYMENTS: 'payments',
     ORDERS: 'orders',
+    COUPONS: 'coupons',
+    PROMO_CODES: 'promo_codes',
 }

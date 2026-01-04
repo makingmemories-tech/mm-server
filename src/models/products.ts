@@ -13,8 +13,8 @@ interface ISpecification {
 }
 
 export interface IProduct {
-    categoryId?: string;
-    type?: string;
+    categoryId: string;
+    type: string;
     parentProductId?: string;
     groupingAttributes?: string[];
     title?: string;
@@ -54,16 +54,12 @@ const schema = new Schema({
     categoryId: {
         type: Schema.Types.ObjectId,
         ref: MODELS.CATEGORIES,
-        required: function () {
-            return this.parentProductId === null || this.parentProductId === undefined;
-        },
+        required: true
     },
     type: {
         type: String,
         enum: Object.values(PRODUCT_TYPE),
-        required: function () {
-            return this.parentProductId === null || this.parentProductId === undefined;
-        },
+        required: true
     },
     parentProductId: {
         type: Schema.Types.ObjectId,

@@ -40,6 +40,7 @@ class PaymentGatewayWebhook {
                                                 String(paymentData?.addressId),
                                                 paymentData?.priceDetails as Pricing,
                                                 productData.length,
+                                                paymentData?.appliedCouponId ? String(paymentData?.appliedCouponId) : undefined,
                                             );
                                         }
                                     }

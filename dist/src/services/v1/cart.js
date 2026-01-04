@@ -48,17 +48,22 @@ class CartService {
             updatedAt: 1,
         }).populate('productId', {
             _id: 1,
+            categoryId: 1,
             priceDetails: 1,
             ...(includeProductInventory ? {
                 inventory: 1,
             } : {}),
         }).lean();
         return cartItems.map((item) => {
-            const productData = item?.productId;
+            const { productId, ...restItem } = item;
+            const quantity = restItem?.quantity ?? 0;
+            const productData = productId;
             return {
-                ...item,
+                ...restItem,
+                quantity,
                 productData: {
                     _id: productData?._id,
+                    categoryId: productData?.categoryId,
                     priceDetails: productData?.priceDetails,
                     inventory: productData?.inventory,
                 },

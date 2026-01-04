@@ -9,14 +9,30 @@ import PaymentService from "../../../services/v1/payment";
 import AddressService from "../../../services/v1/address";
 import ProductService from "../../../services/v1/product";
 import getSymbolFromCurrency from 'currency-symbol-map';
+import CouponService from "../../../services/v1/coupon";
+import PromoCodeService from "../../../services/v1/promo_codes";
 
 class PaymentGatewayController {
     async createOrder(req: Request, res: Response) {
+        const { appliedPromoCodeId } = req.query || {};
         const userId = req.user?._id;
         if (!userId || !Types.ObjectId.isValid(userId)) {
             return res.status(401).json({
                 message: 'Unauthorized',
             });
+        }
+
+        if (appliedPromoCodeId) {
+            if (typeof appliedPromoCodeId !== 'string') {
+                return res.status(400).json({
+                    message: 'Applied promo code ID must be a string',
+                });
+            }
+            if (!Types.ObjectId.isValid(appliedPromoCodeId)) {
+                return res.status(400).json({
+                    message: 'Invalid applied promo code ID',
+                });
+            }
         }
 
         const userData = await UserService.getUserById(userId);
@@ -47,7 +63,8 @@ class PaymentGatewayController {
 
         if (
             !cartItems.every((item) => {
-                const inventory = productInventory[String(item.productData._id)];
+                if (!item.productData?._id) return false;
+                const inventory = productInventory[String(item.productData?._id)];
                 return (
                   typeof item.quantity === 'number' &&
                   item.quantity > 0 &&
@@ -62,7 +79,32 @@ class PaymentGatewayController {
         }
 
         
-        const totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
+        let totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
+        let appliedCouponId = undefined;
+        if (appliedPromoCodeId) {
+            const promoCodeData = await PromoCodeService.validatePromoCode(appliedPromoCodeId);
+            if (!promoCodeData) {
+                return res.status(400).json({
+                    message: 'Invalid applied promo code',
+                });
+            }
+
+            const couponData = await CouponService.validateCoupon(String(promoCodeData.couponId), userId, cartItems);
+            if (!couponData) {
+                return res.status(400).json({
+                    message: 'Invalid applied coupon',
+                });
+            }
+
+            const { coupon } = couponData;
+            const discountedPrice = CouponService.calculateDiscount({
+                discountType: coupon.discountType,
+                value: coupon.value,
+                maxDiscount: coupon.maxDiscount ?? undefined,
+            }, totalAmount);
+            totalAmount = totalAmount - discountedPrice;
+            appliedCouponId = String(promoCodeData.couponId);
+        }
         
         const currencyCode = 'INR';
         const currencySymbol = getSymbolFromCurrency(currencyCode);
@@ -73,6 +115,7 @@ class PaymentGatewayController {
             });
         }
 
+        // Starting the process after the validation
         const order = await RazorpayService.createOrder({
             amount: totalAmount * 100,
             currency: 'INR',
@@ -85,7 +128,7 @@ class PaymentGatewayController {
             price: totalAmount,
             currencyCode,
             currencySymbol,
-        }, PAYMENT_STATUS.PENDING, String(addressId), order?.id);
+        }, PAYMENT_STATUS.PENDING, String(addressId), order?.id, appliedCouponId);
         
         await CartService.duplicateCartWithPaymentId(userId, String(payment?._id));
 
