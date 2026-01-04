@@ -12,6 +12,8 @@ app.use(cors({
         'https://mm-client-theta.vercel.app',
         'https://www.makingmemorieslive.com',
         'https://makingmemorieslive.com',
+        'http://localhost:5173',
+        'https://mm-admin-panel-one.vercel.app'
     ],
     credentials: true,
 }));
