@@ -7,4 +7,5 @@ const express_1 = require("express");
 const auth_controller_1 = __importDefault(require("../../../api/admin/v1/auth.controller"));
 const router = (0, express_1.Router)();
 router.post('/auth/login', auth_controller_1.default.loginWithEmail);
+router.post('/auth/logout', auth_controller_1.default.logout);
 exports.default = router;

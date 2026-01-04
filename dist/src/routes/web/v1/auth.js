@@ -10,4 +10,5 @@ router.post('/auth/signup', auth_controller_1.default.signupWithEmail);
 router.post('/auth/login', auth_controller_1.default.loginWithEmail);
 router.post('/auth/social-login', auth_controller_1.default.socialLogin);
 router.get('/auth/refresh-access-token', auth_controller_1.default.refreshAccessToken);
+router.post('/auth/logout', auth_controller_1.default.logout);
 exports.default = router;

@@ -12,6 +12,10 @@ class RefreshTokenService {
     async createRefreshToken(userId: string, token: string, expiresAt: Date) {
         return await RefreshToken.create({ userId, token, expiresAt });
     }
+
+    async deleteRefreshToken(token: string, userId: string) {
+        return await RefreshToken.deleteOne({ token, userId });
+    }
 }
 
 export default new RefreshTokenService();

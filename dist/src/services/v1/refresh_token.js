@@ -15,5 +15,8 @@ class RefreshTokenService {
     async createRefreshToken(userId, token, expiresAt) {
         return await refresh_token_1.default.create({ userId, token, expiresAt });
     }
+    async deleteRefreshToken(token, userId) {
+        return await refresh_token_1.default.deleteOne({ token, userId });
+    }
 }
 exports.default = new RefreshTokenService();

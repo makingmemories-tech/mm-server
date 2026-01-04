@@ -4,6 +4,7 @@ import bcrypt from 'bcrypt';
 import { LoginWithEmailValidation } from "../../web/v1/validations/auth";
 import { generateAccessRefreshToken } from "../../../utils/token";
 import { COOKIE_NAMES, REFRESH_TOKEN_COOKIE_OPTIONS } from "../../../constants/auth";
+import RefreshTokenService from "../../../services/v1/refresh_token";
 
 class AuthController {
     async loginWithEmail(req: Request, res: Response) {
@@ -50,6 +51,16 @@ class AuthController {
             data: {
                 accessToken,
             },
+        });
+    }
+
+    async logout(req: Request, res: Response) {
+        const { __rt: refreshToken } = req.cookies || {};
+        const userId = req.user?._id;
+        await RefreshTokenService.deleteRefreshToken(refreshToken, userId);
+        res.clearCookie(COOKIE_NAMES.REFRESH_TOKEN);
+        res.status(200).json({
+            message: 'Logout successful',
         });
     }
 }

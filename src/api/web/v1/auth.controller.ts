@@ -229,6 +229,16 @@ class AuthController {
             },
         });
     }
+
+    async logout(req: Request, res: Response) {
+        const { __rt: refreshToken } = req.cookies || {};
+        const userId = req.user?._id;
+        await RefreshTokenService.deleteRefreshToken(refreshToken, userId);
+        res.clearCookie(COOKIE_NAMES.REFRESH_TOKEN);
+        res.status(200).json({
+            message: 'Logout successful',
+        });
+    }
 }
 
 export default new AuthController();
