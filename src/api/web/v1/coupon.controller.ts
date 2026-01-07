@@ -32,9 +32,9 @@ class CouponController {
         const totalPrice = cartItems?.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price ?? 0) * (item?.quantity ?? 0)), 0) ?? 0;
         
         const discountedPrice = totalPrice - CouponService.calculateDiscount({
-            discountType: coupon.discountType,
-            value: coupon.value,
-            maxDiscount: coupon.maxDiscount ?? undefined,
+            discountType: coupon.discountType?.toString(),
+            value: Number(coupon.value),
+            maxDiscount: coupon.maxDiscount ? Number(coupon.maxDiscount) : undefined,
         }, totalPrice);
         
         return res.status(200).json({

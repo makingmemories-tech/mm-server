@@ -98,9 +98,9 @@ class PaymentGatewayController {
 
             const { coupon } = couponData;
             const discountedPrice = CouponService.calculateDiscount({
-                discountType: coupon.discountType,
-                value: coupon.value,
-                maxDiscount: coupon.maxDiscount ?? undefined,
+                discountType: coupon.discountType?.toString(),
+                value: Number(coupon.value),
+                maxDiscount: coupon.maxDiscount ? Number(coupon.maxDiscount) : undefined,
             }, totalAmount);
             totalAmount = totalAmount - discountedPrice;
             appliedCouponData = {

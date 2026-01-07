@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const coupon_1 = require("./validations/coupon");
 const coupon_2 = __importDefault(require("../../../services/v1/coupon"));
 const promo_codes_1 = __importDefault(require("../../../services/v1/promo_codes"));
+const mongoose_1 = require("mongoose");
 class CouponController {
     async createCoupon(req, res) {
         const validate = coupon_1.CreateCouponValidation.safeParse(req.body);
@@ -34,6 +35,19 @@ class CouponController {
             data: coupon,
         });
     }
+    async updateCoupon(req, res) {
+        const validate = coupon_1.UpdateCouponValidation.safeParse(req.body);
+        if (!validate.success) {
+            return res.status(400).json({
+                message: validate.error.message,
+            });
+        }
+        const { dbCouponId, expiryDate, isActive } = validate.data;
+        await coupon_2.default.updateCoupon(dbCouponId, { expiryDate, isActive });
+        res.status(200).json({
+            message: 'Coupon updated successfully',
+        });
+    }
     async createPromoCode(req, res) {
         const validate = coupon_1.CreatePromoCodeValidation.safeParse(req.body);
         if (!validate.success) {
@@ -46,6 +60,59 @@ class CouponController {
         res.status(200).json({
             message: 'Promo code created successfully',
             data: promoCode,
+        });
+    }
+    async updatePromoCode(req, res) {
+        const validate = coupon_1.UpdatePromoCodeValidation.safeParse(req.body);
+        if (!validate.success) {
+            return res.status(400).json({
+                message: validate.error.message,
+            });
+        }
+        const { dbPromoCodeId, settings } = validate.data;
+        await promo_codes_1.default.updatePromoCode(dbPromoCodeId, { settings });
+        res.status(200).json({
+            message: 'Promo code updated successfully',
+        });
+    }
+    async getCoupons(req, res) {
+        const { page = 1, limit = 10 } = req.query || {};
+        if ((page && typeof page !== 'number') || (limit && typeof limit !== 'number')) {
+            return res.status(400).json({
+                message: 'Invalid page or limit',
+            });
+        }
+        const skip = (Number(page) - 1) * Number(limit);
+        const response = await coupon_2.default.getCoupons(skip, Number(limit));
+        res.status(200).json({
+            message: 'Coupons fetched successfully',
+            data: response?.data,
+            pagination: response?.paginator,
+        });
+    }
+    async getPromoCodes(req, res) {
+        const { page = 1, limit = 10, dbCouponId } = req.query || {};
+        if ((page && typeof page !== 'number') || (limit && typeof limit !== 'number')) {
+            return res.status(400).json({
+                message: 'Invalid page or limit',
+            });
+        }
+        if (dbCouponId && typeof dbCouponId !== 'string') {
+            return res.status(400).json({
+                message: 'Invalid coupon ID',
+            });
+        }
+        if (dbCouponId && !mongoose_1.Types.ObjectId.isValid(dbCouponId)) {
+            return res.status(400).json({
+                message: 'Invalid coupon ID',
+            });
+        }
+        const skip = (Number(page) - 1) * Number(limit);
+        const response = await promo_codes_1.default.getPromoCodes(skip, Number(limit), dbCouponId);
+        res.status(200).json({
+            message: 'Promo codes fetched successfully',
+            data: response?.data,
+            pagination: response?.paginator,
         });
     }
 }

@@ -25,6 +25,14 @@ const CreateCouponValidation = z.object({
     isActive: z.boolean().optional(),
 });
 
+const UpdateCouponValidation = z.object({
+    dbCouponId: z.string().refine((value) => Types.ObjectId.isValid(value), {
+        message: 'Invalid coupon ID',
+    }),
+    expiryDate: z.coerce.date().optional(),
+    isActive: z.boolean().optional(),
+});
+
 const CreatePromoCodeValidation = z.object({
     code: z.string(),
     couponId: z.string().refine((value) => Types.ObjectId.isValid(value), {
@@ -36,7 +44,18 @@ const CreatePromoCodeValidation = z.object({
     }).optional(),
 });
 
+const UpdatePromoCodeValidation = z.object({
+    dbPromoCodeId: z.string().refine((value) => Types.ObjectId.isValid(value), {
+        message: 'Invalid promo code ID',
+    }),
+    settings: z.object({
+        expirationDate: z.coerce.date().optional(),
+    }).optional(),
+});
+
 export {
     CreateCouponValidation,
     CreatePromoCodeValidation,
+    UpdateCouponValidation,
+    UpdatePromoCodeValidation,
 }

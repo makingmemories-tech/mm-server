@@ -60,5 +60,28 @@ class PromoCodeService {
         }
         return promoCode;
     }
+    async updatePromoCode(dbPromoCodeId, { settings }) {
+        const updateData = {};
+        if (settings?.expirationDate) {
+            if (!updateData.settings)
+                updateData.settings = {};
+            updateData.settings.expirationDate = settings.expirationDate;
+        }
+        return await promo_codes_1.default.updateOne({ _id: dbPromoCodeId }, { $set: updateData });
+    }
+    async getPromoCodes(skip = 0, limit = 10, dbCouponId) {
+        const query = {};
+        if (dbCouponId) {
+            query.couponId = dbCouponId;
+        }
+        return await promo_codes_1.default.paginate(query, {
+            skip,
+            limit,
+            lean: true,
+            sort: {
+                createdAt: -1,
+            },
+        });
+    }
 }
 exports.default = new PromoCodeService();

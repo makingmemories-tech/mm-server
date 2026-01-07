@@ -8,4 +8,8 @@ const coupon_controller_1 = __importDefault(require("../../../api/admin/v1/coupo
 const router = (0, express_1.Router)();
 router.post('/coupon', coupon_controller_1.default.createCoupon);
 router.post('/promo-code', coupon_controller_1.default.createPromoCode);
+router.put('/coupon', coupon_controller_1.default.updateCoupon);
+router.put('/promo-code', coupon_controller_1.default.updatePromoCode);
+router.get('/coupons', coupon_controller_1.default.getCoupons);
+router.get('/promo-codes', coupon_controller_1.default.getPromoCodes);
 exports.default = router;

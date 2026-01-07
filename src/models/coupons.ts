@@ -1,8 +1,40 @@
-import { model, Schema } from "mongoose";
+import { model, PaginateModel, Schema, Types } from "mongoose";
 import { COUPON_DISCOUNT_TYPE } from "../constants/coupon";
 import { MODELS } from "../constants/models";
+import mongoosePaginate from "mongoose-paginate-v2";
 
-const schema = new Schema({
+interface ICoupon {
+    discountType: string;
+    value: number;
+    maxDiscount?: number;
+    minOrderValue?: number;
+    usageLimit?: number;
+    perUserLimit?: number;
+    applicableProducts: Types.ObjectId[];
+    applicableCategories: Types.ObjectId[];
+    applicableUsers: Types.ObjectId[];
+    applicableOnlyFirstOrder?: boolean;
+    startDate?: Date;
+    expiryDate?: Date;
+    isActive?: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+};
+
+const myCustomLabels = {
+    totalDocs: 'itemCount',
+    docs: 'data',
+    limit: 'perPage',
+    page: 'currentPage',
+    nextPage: 'next',
+    prevPage: 'prev',
+    totalPages: 'pageCount',
+    pagingCounter: 'slNo',
+    meta: 'paginator',
+};
+mongoosePaginate.paginate.options = { customLabels: myCustomLabels };
+
+const schema = new Schema<ICoupon>({
     discountType: {
         type: String,
         enum: Object.values(COUPON_DISCOUNT_TYPE),
@@ -27,5 +59,7 @@ const schema = new Schema({
     timestamps: true,
 });
 
-const Coupons = model(MODELS.COUPONS, schema);
+schema.plugin(mongoosePaginate);
+
+const Coupons = model<ICoupon, PaginateModel<ICoupon>>(MODELS.COUPONS, schema);
 export default Coupons;

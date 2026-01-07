@@ -100,6 +100,26 @@ class CouponService {
         if (typeof discount.maxDiscount === 'number' && discount.maxDiscount > 0)  discountApplied = Math.min(discountApplied, discount.maxDiscount);
         return discountApplied;
     }
+
+    async updateCoupon(dbCouponId: string, { expiryDate, isActive }: { expiryDate?: Date, isActive?: boolean }) {
+        return await Coupons.updateOne({ _id: dbCouponId }, {
+            $set: {
+                expiryDate,
+                isActive,
+            },
+        });
+    }
+
+    async getCoupons(skip = 0, limit = 10) {
+        return await Coupons.paginate({}, {
+            skip,
+            limit,
+            lean: true,
+            sort: {
+                createdAt: -1,
+            },
+        });
+    }
 }
 
 export default new CouponService();

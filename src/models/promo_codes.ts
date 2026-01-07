@@ -1,5 +1,6 @@
-import { model, Schema, Types } from "mongoose";
+import { model, PaginateModel, Schema, Types } from "mongoose";
 import { MODELS } from "../constants/models";
+import mongoosePaginate from "mongoose-paginate-v2";
 
 interface IPromoCode {
     code: string;
@@ -9,6 +10,19 @@ interface IPromoCode {
         expirationDate?: Date;
     };
 }
+
+const myCustomLabels = {
+    totalDocs: 'itemCount',
+    docs: 'data',
+    limit: 'perPage',
+    page: 'currentPage',
+    nextPage: 'next',
+    prevPage: 'prev',
+    totalPages: 'pageCount',
+    pagingCounter: 'slNo',
+    meta: 'paginator',
+};
+mongoosePaginate.paginate.options = { customLabels: myCustomLabels };
 
 const schema = new Schema<IPromoCode>({
     code: {
@@ -31,5 +45,7 @@ const schema = new Schema<IPromoCode>({
     timestamps: true,
 });
 
-const PromoCodes = model(MODELS.PROMO_CODES, schema);
+schema.plugin(mongoosePaginate);
+
+const PromoCodes = model<IPromoCode, PaginateModel<IPromoCode>>(MODELS.PROMO_CODES, schema);
 export default PromoCodes;
