@@ -39,6 +39,26 @@ class OrderService {
     async getOrderById(orderId: string) {
         return await Orders.findById(orderId).lean();
     }
+
+    async getAllOrders(skip: number, limit: number) {
+        return await Orders.paginate({}, {
+            skip,
+            limit,
+            lean: true,
+            sort: {
+                createdAt: -1,
+            },
+        });
+    }
+
+    async updateShippingLink(orderId: string, shippingLink: string) {
+        const updatedOrder = await Orders.updateOne({ _id: orderId }, {
+            $set: {
+                shippingLink,
+            },
+        });
+        if (updatedOrder.modifiedCount === 0) throw new Error('Failed to update shipping link');
+    }
 }
 
 export default new OrderService();

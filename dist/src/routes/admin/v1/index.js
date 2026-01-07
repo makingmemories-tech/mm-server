@@ -10,6 +10,7 @@ const product_1 = __importDefault(require("./product"));
 const auth_1 = __importDefault(require("./auth"));
 const attribute_1 = __importDefault(require("./attribute"));
 const coupon_1 = __importDefault(require("./coupon"));
+const order_1 = __importDefault(require("./order"));
 const router = (0, express_1.Router)();
-router.use('/api/v1/admin', category_1.default, assets_1.default, product_1.default, auth_1.default, attribute_1.default, coupon_1.default);
+router.use('/api/v1/admin', category_1.default, assets_1.default, product_1.default, auth_1.default, attribute_1.default, coupon_1.default, order_1.default);
 exports.default = router;

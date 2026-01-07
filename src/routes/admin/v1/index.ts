@@ -5,6 +5,7 @@ import ProductRoutes from './product';
 import AuthRoutes from './auth';
 import AttributeRoutes from './attribute';
 import CouponRoutes from './coupon';
+import OrderRoutes from './order';
 
 const router = Router();
 
@@ -15,6 +16,7 @@ router.use('/api/v1/admin',
     AuthRoutes, 
     AttributeRoutes,
     CouponRoutes,
+    OrderRoutes,
 );
 
 export default router;
