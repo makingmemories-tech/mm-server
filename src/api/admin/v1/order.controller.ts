@@ -5,13 +5,15 @@ import { Types } from "mongoose";
 class OrderController {
     async getOrders(req: Request, res: Response) {
         const { page = 1, limit = 10 } = req.query || {};
-        if ((page && typeof page !== 'number') || (limit && typeof limit !== 'number')) {
+        const pageNumber = Number(page);
+        const limitNumber = Number(limit);
+        if (isNaN(pageNumber) || isNaN(limitNumber)) {
             return res.status(400).json({
                 message: 'Invalid page or limit',
             });
         }
-        const skip = (Number(page) - 1) * Number(limit);
-        const response = await OrderService.getAllOrders(skip, Number(limit));
+        const skip = (pageNumber - 1) * limitNumber;
+        const response = await OrderService.getAllOrders(skip, limitNumber);
 
         res.status(200).json({
             message: 'Orders fetched successfully',

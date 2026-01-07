@@ -77,13 +77,15 @@ class CouponController {
     }
     async getCoupons(req, res) {
         const { page = 1, limit = 10 } = req.query || {};
-        if ((page && typeof page !== 'number') || (limit && typeof limit !== 'number')) {
+        const pageNumber = Number(page);
+        const limitNumber = Number(limit);
+        if (isNaN(pageNumber) || isNaN(limitNumber)) {
             return res.status(400).json({
                 message: 'Invalid page or limit',
             });
         }
-        const skip = (Number(page) - 1) * Number(limit);
-        const response = await coupon_2.default.getCoupons(skip, Number(limit));
+        const skip = (pageNumber - 1) * limitNumber;
+        const response = await coupon_2.default.getCoupons(skip, limitNumber);
         res.status(200).json({
             message: 'Coupons fetched successfully',
             data: response?.data,
@@ -92,7 +94,9 @@ class CouponController {
     }
     async getPromoCodes(req, res) {
         const { page = 1, limit = 10, dbCouponId } = req.query || {};
-        if ((page && typeof page !== 'number') || (limit && typeof limit !== 'number')) {
+        const pageNumber = Number(page);
+        const limitNumber = Number(limit);
+        if (isNaN(pageNumber) || isNaN(limitNumber)) {
             return res.status(400).json({
                 message: 'Invalid page or limit',
             });
@@ -107,8 +111,8 @@ class CouponController {
                 message: 'Invalid coupon ID',
             });
         }
-        const skip = (Number(page) - 1) * Number(limit);
-        const response = await promo_codes_1.default.getPromoCodes(skip, Number(limit), dbCouponId);
+        const skip = (pageNumber - 1) * limitNumber;
+        const response = await promo_codes_1.default.getPromoCodes(skip, limitNumber, dbCouponId);
         res.status(200).json({
             message: 'Promo codes fetched successfully',
             data: response?.data,
