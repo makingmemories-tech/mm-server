@@ -15,18 +15,18 @@ class CartService {
         }).save());
     }
 
-    async removeProduct(userId: string, productId: string) {
-        return await Cart.deleteOne({ userId, productId, paymentId: { $exists: false } });
+    async removeProduct(userId: string, cartItemId: string) {
+        return await Cart.deleteOne({ userId, _id: new Types.ObjectId(cartItemId), paymentId: { $exists: false } });
     }
 
-    async updateProduct(userId: string, productId: string, quantity?: number, addCustomizedMedia?: Media[], removeCustomizedMedia?: string[]) {
+    async updateProduct(userId: string, cartItemId: string, quantity?: number, addCustomizedMedia?: Media[], removeCustomizedMedia?: string[]) {
         const updatedRemoveCustomizedMedia = removeCustomizedMedia?.map((value) => new Types.ObjectId(value)) || [];
         const updatedAddCustomizedMedia = addCustomizedMedia?.map((value) => ({
             ...value,
             _id: new Types.ObjectId(),
         }));
 
-        return await Cart.updateOne({ userId, productId, paymentId: { $exists: false } }, [
+        return await Cart.updateOne({ userId, _id: new Types.ObjectId(cartItemId), paymentId: { $exists: false } }, [
             {
                 $set: {
                     quantity,

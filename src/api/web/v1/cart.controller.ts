@@ -43,7 +43,7 @@ class CartController {
 
     async removeFromCart(req: Request, res: Response) {
         const userId = req.user?._id;
-        const productId = req.params?.productId;
+        const cartItemId = req.params?.cartItemId;
 
         if (!userId || !Types.ObjectId.isValid(userId)) {
             return res.status(401).json({
@@ -51,13 +51,13 @@ class CartController {
             });
         }
 
-        if (!productId || !Types.ObjectId.isValid(productId)) {
+        if (!cartItemId || !Types.ObjectId.isValid(cartItemId)) {
             return res.status(400).json({
                 message: 'Invalid product ID',
             });
         }
 
-        await CartService.removeProduct(userId, productId);
+        await CartService.removeProduct(userId, cartItemId);
 
         res.status(200).json({
             message: 'Item removed from cart successfully',
@@ -66,7 +66,7 @@ class CartController {
 
     async updateCartItem(req: Request, res: Response) {
         const userId = req.user?._id;
-        const productId = req.params?.productId;
+        const cartItemId = req.params?.cartItemId;
 
         if (!userId || !Types.ObjectId.isValid(userId)) {
             return res.status(401).json({
@@ -74,9 +74,9 @@ class CartController {
             });
         }
 
-        if (!productId || !Types.ObjectId.isValid(productId)) {
+        if (!cartItemId || !Types.ObjectId.isValid(cartItemId)) {
             return res.status(400).json({
-                message: 'Invalid product ID',
+                message: 'Invalid cart item ID',
             });
         }
 
@@ -89,7 +89,7 @@ class CartController {
         }
         const { quantity, addCustomizedMedia, removeCustomizedMedia } = validate.data;
 
-        await CartService.updateProduct(userId, productId, quantity, addCustomizedMedia, removeCustomizedMedia);
+        await CartService.updateProduct(userId, cartItemId, quantity, addCustomizedMedia, removeCustomizedMedia);
 
         res.status(200).json({
             message: 'Cart item updated successfully',

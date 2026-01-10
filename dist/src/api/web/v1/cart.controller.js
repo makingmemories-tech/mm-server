@@ -39,33 +39,33 @@ class CartController {
     }
     async removeFromCart(req, res) {
         const userId = req.user?._id;
-        const productId = req.params?.productId;
+        const cartItemId = req.params?.cartItemId;
         if (!userId || !mongoose_1.Types.ObjectId.isValid(userId)) {
             return res.status(401).json({
                 message: 'Unauthorized',
             });
         }
-        if (!productId || !mongoose_1.Types.ObjectId.isValid(productId)) {
+        if (!cartItemId || !mongoose_1.Types.ObjectId.isValid(cartItemId)) {
             return res.status(400).json({
                 message: 'Invalid product ID',
             });
         }
-        await cart_2.default.removeProduct(userId, productId);
+        await cart_2.default.removeProduct(userId, cartItemId);
         res.status(200).json({
             message: 'Item removed from cart successfully',
         });
     }
     async updateCartItem(req, res) {
         const userId = req.user?._id;
-        const productId = req.params?.productId;
+        const cartItemId = req.params?.cartItemId;
         if (!userId || !mongoose_1.Types.ObjectId.isValid(userId)) {
             return res.status(401).json({
                 message: 'Unauthorized',
             });
         }
-        if (!productId || !mongoose_1.Types.ObjectId.isValid(productId)) {
+        if (!cartItemId || !mongoose_1.Types.ObjectId.isValid(cartItemId)) {
             return res.status(400).json({
-                message: 'Invalid product ID',
+                message: 'Invalid cart item ID',
             });
         }
         const validate = cart_1.UpdateCartItemValidation.safeParse(req.body);
@@ -75,7 +75,7 @@ class CartController {
             });
         }
         const { quantity, addCustomizedMedia, removeCustomizedMedia } = validate.data;
-        await cart_2.default.updateProduct(userId, productId, quantity, addCustomizedMedia, removeCustomizedMedia);
+        await cart_2.default.updateProduct(userId, cartItemId, quantity, addCustomizedMedia, removeCustomizedMedia);
         res.status(200).json({
             message: 'Cart item updated successfully',
         });

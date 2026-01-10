@@ -15,16 +15,16 @@ class CartService {
             customizedMedia,
         }).save());
     }
-    async removeProduct(userId, productId) {
-        return await cart_1.default.deleteOne({ userId, productId, paymentId: { $exists: false } });
+    async removeProduct(userId, cartItemId) {
+        return await cart_1.default.deleteOne({ userId, _id: new mongoose_1.Types.ObjectId(cartItemId), paymentId: { $exists: false } });
     }
-    async updateProduct(userId, productId, quantity, addCustomizedMedia, removeCustomizedMedia) {
+    async updateProduct(userId, cartItemId, quantity, addCustomizedMedia, removeCustomizedMedia) {
         const updatedRemoveCustomizedMedia = removeCustomizedMedia?.map((value) => new mongoose_1.Types.ObjectId(value)) || [];
         const updatedAddCustomizedMedia = addCustomizedMedia?.map((value) => ({
             ...value,
             _id: new mongoose_1.Types.ObjectId(),
         }));
-        return await cart_1.default.updateOne({ userId, productId, paymentId: { $exists: false } }, [
+        return await cart_1.default.updateOne({ userId, _id: new mongoose_1.Types.ObjectId(cartItemId), paymentId: { $exists: false } }, [
             {
                 $set: {
                     quantity,

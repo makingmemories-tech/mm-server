@@ -9,6 +9,6 @@ const auth_1 = require("../../../middlewares/auth");
 const router = (0, express_1.Router)();
 router.post('/cart', auth_1.validateAccessToken, cart_controller_1.default.addToCart);
 router.get('/cart', auth_1.validateAccessToken, cart_controller_1.default.getCart);
-router.delete('/cart/:productId', auth_1.validateAccessToken, cart_controller_1.default.removeFromCart);
-router.put('/cart/:productId', auth_1.validateAccessToken, cart_controller_1.default.updateCartItem);
+router.delete('/cart/:cartItemId', auth_1.validateAccessToken, cart_controller_1.default.removeFromCart);
+router.put('/cart/:cartItemId', auth_1.validateAccessToken, cart_controller_1.default.updateCartItem);
 exports.default = router;
