@@ -87,7 +87,7 @@ class CartController {
                 message: 'Unauthorized',
             });
         }
-        const cart = await cart_2.default.getCart(userId, true);
+        const cart = await cart_2.default.getCart(userId, true, true);
         res.status(200).json({
             message: 'Cart retrieved successfully',
             data: cart,

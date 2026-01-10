@@ -104,7 +104,7 @@ class CartController {
             });
         }
 
-        const cart = await CartService.getCart(userId, true);
+        const cart = await CartService.getCart(userId, true, true);
         res.status(200).json({
             message: 'Cart retrieved successfully',
             data: cart,
