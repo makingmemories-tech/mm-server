@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateAccessToken = void 0;
+exports.verifyAdmin = exports.validateAccessToken = void 0;
 const token_1 = require("../utils/token");
 const auth_1 = __importDefault(require("../services/v1/auth"));
 const jsonwebtoken_1 = require("jsonwebtoken");
@@ -39,3 +39,20 @@ const validateAccessToken = async (req, res, next) => {
     }
 };
 exports.validateAccessToken = validateAccessToken;
+const verifyAdmin = async (req, res, next) => {
+    try {
+        const user = req.user;
+        if (!user || !user.isAdmin) {
+            return res.status(401).json({
+                message: 'Unauthorized',
+            });
+        }
+        next();
+    }
+    catch {
+        return res.status(500).json({
+            message: 'Internal server error',
+        });
+    }
+};
+exports.verifyAdmin = verifyAdmin;

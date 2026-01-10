@@ -5,8 +5,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = require("mongoose");
 const products_1 = __importDefault(require("../../models/products"));
+const products_2 = require("../../constants/products");
 class ProductService {
-    async createProduct(title, description, categoryId, type, media, customizations, priceDetails, specifications) {
+    async createProduct(title, description, categoryId, type, media, customizations, priceDetails, specifications, inventory, isFeatured, taxValue) {
         return await (new products_1.default({
             title,
             description,
@@ -16,6 +17,12 @@ class ProductService {
             priceDetails,
             customizations,
             specifications,
+            inventory,
+            isFeatured,
+            tax: {
+                taxType: products_2.TAX_TYPE.PERCENTAGE,
+                taxValue,
+            },
         }).save());
     }
     async createVariantProduct(parentProductId, options, groupingAttributes) {
@@ -35,6 +42,13 @@ class ProductService {
         if (!product) {
             throw new Error('Parent product not found');
         }
+        const validateExistingGroupingAttributes = await products_1.default.findOne({
+            parentProductId,
+            groupingAttributes: { $in: groupingAttributes },
+        });
+        if (validateExistingGroupingAttributes) {
+            throw new Error('Grouping attributes already exist');
+        }
         return await (new products_1.default({
             ...options,
             parentProductId,
@@ -44,55 +58,62 @@ class ProductService {
         }).save());
     }
     async updateProduct(productId, options) {
-        const updatedItems = {};
+        const product = await products_1.default.findOne({ _id: productId });
+        if (!product)
+            throw new Error('Product not found');
         if (options.title)
-            updatedItems.title = options.title;
+            product.title = options.title;
         if (options.description)
-            updatedItems.description = options.description;
+            product.description = options.description;
         if (options.categoryId)
-            updatedItems.categoryId = options.categoryId;
+            product.categoryId = options.categoryId;
         if (options.priceDetails)
-            updatedItems.priceDetails = options.priceDetails;
-        const updatedRemoveMedia = options.removeMedia?.map((value) => new mongoose_1.Types.ObjectId(value)) || [];
-        const updatedAddMedia = options.addMedia?.map((value) => ({
-            ...value,
-            _id: new mongoose_1.Types.ObjectId(),
-        }));
-        const updatedRemoveCustomizations = options.removeCustomizations?.map((value) => new mongoose_1.Types.ObjectId(value)) || [];
-        const updatedAddCustomizations = options.addCustomizations?.map((value) => ({
-            ...value,
-            _id: new mongoose_1.Types.ObjectId(),
-        }));
-        const updatedRemoveSpecifications = options.removeSpecifications?.map((value) => new mongoose_1.Types.ObjectId(value)) || [];
-        const updatedAddSpecifications = options.addSpecifications?.map((value) => ({
-            ...value,
-            _id: new mongoose_1.Types.ObjectId(),
-        }));
-        return await products_1.default.updateOne({ _id: productId }, [
-            {
-                $set: {
-                    ...updatedItems,
-                    media: {
-                        $concatArrays: [
-                            { $filter: { input: "$media", as: "m", cond: { $not: { $in: ["$$m._id", updatedRemoveMedia] } } } },
-                            updatedAddMedia,
-                        ]
-                    },
-                    customizations: {
-                        $concatArrays: [
-                            { $filter: { input: "$customizations", as: "c", cond: { $not: { $in: ["$$c._id", updatedRemoveCustomizations] } } } },
-                            updatedAddCustomizations,
-                        ]
-                    },
-                    specifications: {
-                        $concatArrays: [
-                            { $filter: { input: "$specifications", as: "s", cond: { $not: { $in: ["$$s._id", updatedRemoveSpecifications] } } } },
-                            updatedAddSpecifications,
-                        ]
-                    }
-                }
-            }
-        ]);
+            product.priceDetails = options.priceDetails;
+        if (options.inventory)
+            product.inventory = options.inventory;
+        if (options.isFeatured)
+            product.isFeatured = options.isFeatured;
+        if (options.taxValue)
+            product.tax = {
+                taxType: products_2.TAX_TYPE.PERCENTAGE,
+                taxValue: options.taxValue,
+            };
+        if (options.removeMedia)
+            product.media = product.media?.filter((media) => !options.removeMedia?.includes(String(media._id))) || [];
+        if (options.addMedia)
+            product.media = [...(product.media || []), ...(options.addMedia || [])];
+        if (options.removeCustomizations)
+            product.customizations = product.customizations?.filter((customization) => !options.removeCustomizations?.includes(String(customization._id))) || [];
+        if (options.addCustomizations)
+            product.customizations = [...(product.customizations || []), ...(options.addCustomizations || [])];
+        if (options.specifications)
+            product.specifications = options.specifications;
+        await product.save();
+        // return await Products.updateOne({ _id: productId }, [
+        //     {
+        //         $set: {
+        //             ...updatedItems,
+        //             media: {
+        //                 $concatArrays: [
+        //                     { $filter: { input: "$media", as: "m", cond: { $not: { $in: ["$$m._id", updatedRemoveMedia] } } } },
+        //                     updatedAddMedia,
+        //                 ]
+        //             },
+        //             customizations: {
+        //                 $concatArrays: [
+        //                     { $filter: { input: "$customizations", as: "c", cond: { $not: { $in: ["$$c._id", updatedRemoveCustomizations] } } } },
+        //                     updatedAddCustomizations,
+        //                 ]
+        //             },
+        //             specifications: {
+        //                 $concatArrays: [
+        //                     { $filter: { input: "$specifications", as: "s", cond: { $not: { $in: ["$$s._id", updatedRemoveSpecifications] } } } },
+        //                     updatedAddSpecifications,
+        //                 ]
+        //             }
+        //         }
+        //     }
+        // ]);
     }
     async getProducts(skip = 0, limit = 15) {
         return await products_1.default.find({
@@ -138,7 +159,7 @@ class ProductService {
         });
         return response;
     }
-    async getProductDetails(productId) {
+    async getProductDetails(productId, includeVariants = true) {
         const product = await products_1.default.findOne({ _id: productId }, {
             title: 1,
             media: 1,
@@ -151,10 +172,11 @@ class ProductService {
             categoryId: 1,
             type: 1,
             inventory: 1,
+            tax: 1,
         }).lean();
         if (product?.parentProductId)
             throw new Error('Product is a variant');
-        const variants = await products_1.default.find({
+        const variants = includeVariants ? await products_1.default.find({
             parentProductId: productId,
         }, {
             title: 1,
@@ -167,7 +189,8 @@ class ProductService {
             updatedAt: 1,
             groupingAttributes: 1,
             inventory: 1,
-        }).lean();
+            tax: 1,
+        }).lean() : [];
         return {
             product,
             variants,
@@ -252,6 +275,9 @@ class ProductService {
             updatedAt: 1,
         }).lean();
         return products;
+    }
+    async getCompleteProductDetails(productId) {
+        return await products_1.default.findOne({ _id: productId }).lean();
     }
 }
 exports.default = new ProductService();

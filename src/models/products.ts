@@ -1,6 +1,6 @@
 import { model, PaginateModel, Schema } from 'mongoose';
 import { MODELS } from '../constants/models';
-import { PRODUCT_TYPE } from '../constants/products';
+import { PRODUCT_TYPE, TAX_TYPE } from '../constants/products';
 import { MediaSchema } from './embeddings/media';
 import { PricingSchema } from './embeddings/pricing';
 import mongoosePaginate from 'mongoose-paginate-v2';
@@ -25,6 +25,10 @@ export interface IProduct {
     isFeatured?: boolean;
     inventory: number;
     specifications?: ISpecification[];
+    tax?: {
+        taxType: string,
+        taxValue: number,
+    };
 }
 
 const myCustomLabels = {
@@ -106,6 +110,16 @@ const schema = new Schema({
     inventory: {
         type: Number,
         default: 0,
+    },
+    tax: {
+        taxType: {
+            type: String,
+            enum: Object.values(TAX_TYPE),
+        },
+        taxValue: {
+            type: Number,
+            default: 0,
+        },
     }
 }, {
     timestamps: true,

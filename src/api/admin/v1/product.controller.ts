@@ -22,6 +22,9 @@ class ProductController {
             priceDetails,
             customizations,
             specifications,
+            inventory,
+            isFeatured,
+            taxValue,
         } = validate.data;
         const currencySymbol = getSymbolFromCurrency(priceDetails.currencyCode);
 
@@ -44,6 +47,9 @@ class ProductController {
                 currencySymbol,
             },
             specifications,
+            inventory,
+            isFeatured,
+            taxValue,
         );
 
         res.status(200).json({
@@ -62,8 +68,10 @@ class ProductController {
             priceDetails,
             addCustomizations,
             removeCustomizations,
-            addSpecifications,
-            removeSpecifications,
+            specifications,
+            inventory,
+            isFeatured,
+            taxValue,
         } = req.body || {};
 
         if (!productId || !Types.ObjectId.isValid(productId)) return res.status(400).json({
@@ -86,8 +94,10 @@ class ProductController {
                 } : undefined,
                 addCustomizations,
                 removeCustomizations,
-                addSpecifications,
-                removeSpecifications,
+                specifications,
+                inventory,
+                isFeatured,
+                taxValue,
             }
         );
 
@@ -162,6 +172,23 @@ class ProductController {
         res.status(200).json({
             data: response.slice(0, Number(limit)),
             hasMore,
+        });
+    }
+
+    async getProductDetails(req: Request, res: Response) {
+        const productId = req.params?.productId;
+        if (!productId || !Types.ObjectId.isValid(productId)) return res.status(400).json({
+            message: 'Invalid product ID',
+        });
+
+        const product = await ProductService.getCompleteProductDetails(productId);
+
+        if (!product) return res.status(404).json({
+            message: 'Product not found',
+        });
+
+        res.status(200).json({
+            data: product,
         });
     }
 }

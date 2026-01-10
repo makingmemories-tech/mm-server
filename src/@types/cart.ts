@@ -11,5 +11,9 @@ export interface CartItem {
         _id?: string;
         categoryId?: string;
         priceDetails?: Pricing;
+        tax?: {
+            taxType?: string;
+            taxValue?: number;
+        };
     };
 }

@@ -84,6 +84,16 @@ const schema = new mongoose_1.Schema({
     inventory: {
         type: Number,
         default: 0,
+    },
+    tax: {
+        taxType: {
+            type: String,
+            enum: Object.values(products_1.TAX_TYPE),
+        },
+        taxValue: {
+            type: Number,
+            default: 0,
+        },
     }
 }, {
     timestamps: true,

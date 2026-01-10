@@ -41,7 +41,7 @@ class CartService {
         ]);
     }
 
-    async getCart(userId: string, includeProductInventory = false): Promise<CartItem[]> {
+    async getCart(userId: string, includeProductInventory = false, includeProductTax = false): Promise<CartItem[]> {
         const cartItems = await Cart.find({ userId, paymentId: { $exists: false } }, {
             userId: 1,
             productId: 1,
@@ -55,6 +55,9 @@ class CartService {
             priceDetails: 1,
             ...(includeProductInventory ? {
                 inventory: 1,
+            } : {}),
+            ...(includeProductTax ? {
+                tax: 1,
             } : {}),
         }).lean();
 
@@ -73,6 +76,7 @@ class CartService {
                     categoryId: productData?.categoryId,
                     priceDetails: productData?.priceDetails,
                     inventory: productData?.inventory,
+                    tax: productData?.tax,
                 },
             };
         });

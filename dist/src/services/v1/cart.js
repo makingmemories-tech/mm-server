@@ -38,7 +38,7 @@ class CartService {
             },
         ]);
     }
-    async getCart(userId, includeProductInventory = false) {
+    async getCart(userId, includeProductInventory = false, includeProductTax = false) {
         const cartItems = await cart_1.default.find({ userId, paymentId: { $exists: false } }, {
             userId: 1,
             productId: 1,
@@ -53,6 +53,9 @@ class CartService {
             ...(includeProductInventory ? {
                 inventory: 1,
             } : {}),
+            ...(includeProductTax ? {
+                tax: 1,
+            } : {}),
         }).lean();
         return cartItems.map((item) => {
             const { productId, ...restItem } = item;
@@ -66,6 +69,7 @@ class CartService {
                     categoryId: productData?.categoryId,
                     priceDetails: productData?.priceDetails,
                     inventory: productData?.inventory,
+                    tax: productData?.tax,
                 },
             };
         });

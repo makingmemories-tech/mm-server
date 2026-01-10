@@ -27,6 +27,9 @@ const CreateProductValidation = zod_1.default.object({
         name: zod_1.default.string(),
         value: zod_1.default.string(),
     })).optional(),
+    inventory: zod_1.default.number().optional(),
+    isFeatured: zod_1.default.boolean().optional(),
+    taxValue: zod_1.default.number().optional(),
 });
 exports.CreateProductValidation = CreateProductValidation;
 const CreateVariantProductValidation = zod_1.default.object({

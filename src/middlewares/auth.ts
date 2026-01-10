@@ -34,6 +34,23 @@ const validateAccessToken = async (req: Request, res: Response, next: NextFuncti
     }
 }
 
+const verifyAdmin = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = req.user;
+        if (!user || !user.isAdmin) {
+            return res.status(401).json({
+                message: 'Unauthorized',
+            });
+        }
+        next();
+    } catch {
+        return res.status(500).json({
+            message: 'Internal server error',
+        });
+    }
+}
+
 export {
     validateAccessToken,
+    verifyAdmin,
 }

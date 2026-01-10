@@ -22,6 +22,9 @@ const CreateProductValidation = z.object({
         name: z.string(),
         value: z.string(),
     })).optional(),
+    inventory: z.number().optional(),
+    isFeatured: z.boolean().optional(),
+    taxValue: z.number().optional(),
 });
 
 const CreateVariantProductValidation = z.object({

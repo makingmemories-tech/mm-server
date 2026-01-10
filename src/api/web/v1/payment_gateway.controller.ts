@@ -38,7 +38,7 @@ class PaymentGatewayController {
         const userData = await UserService.getUserById(userId);
         const addressId = await AddressService.validateDefaultAddress(userId);
 
-        const cartItems = await CartService.getCart(userId);
+        const cartItems = await CartService.getCart(userId, true, true);
 
         if (cartItems.length === 0) {
             return res.status(400).json({
@@ -79,7 +79,13 @@ class PaymentGatewayController {
         }
 
         
-        let totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
+        let totalAmount = cartItems.reduce((acc, item) => {
+            const price = item?.productData?.priceDetails?.price || 0;
+            const tax = item?.productData?.tax?.taxValue || 0;
+            const totalPrice = price + (price * (tax / 100));
+            return acc + (totalPrice * (item?.quantity || 0));
+        }, 0);
+
         let appliedCouponData = undefined;
         if (appliedPromoCodeId) {
             const promoCodeData = await PromoCodeService.validatePromoCodeById(appliedPromoCodeId);

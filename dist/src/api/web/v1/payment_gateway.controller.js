@@ -38,7 +38,7 @@ class PaymentGatewayController {
         }
         const userData = await auth_1.default.getUserById(userId);
         const addressId = await address_1.default.validateDefaultAddress(userId);
-        const cartItems = await cart_1.default.getCart(userId);
+        const cartItems = await cart_1.default.getCart(userId, true, true);
         if (cartItems.length === 0) {
             return res.status(400).json({
                 message: 'No products in cart',
@@ -69,7 +69,12 @@ class PaymentGatewayController {
                 message: 'Some products are out of stock',
             });
         }
-        let totalAmount = cartItems.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price || 0) * (item?.quantity || 0)), 0);
+        let totalAmount = cartItems.reduce((acc, item) => {
+            const price = item?.productData?.priceDetails?.price || 0;
+            const tax = item?.productData?.tax?.taxValue || 0;
+            const totalPrice = price + (price * (tax / 100));
+            return acc + (totalPrice * (item?.quantity || 0));
+        }, 0);
         let appliedCouponData = undefined;
         if (appliedPromoCodeId) {
             const promoCodeData = await promo_codes_1.default.validatePromoCodeById(appliedPromoCodeId);
