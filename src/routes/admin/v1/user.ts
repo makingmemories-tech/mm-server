@@ -1,8 +1,9 @@
 import { Router } from "express";
-import UserController from "../../../api/admin/v1/user";
+import UserController from "../../../api/admin/v1/user.controller";
 
 const router = Router();
 
 router.get('/user/profile', UserController.getProfile);
+router.get('/users', UserController.getUsers);
 
 export default router;

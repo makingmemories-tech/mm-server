@@ -7,6 +7,7 @@ import AttributeRoutes from './attribute';
 import CouponRoutes from './coupon';
 import OrderRoutes from './order';
 import UserRoutes from './user';
+import TestimonialRoutes from './testimonial';
 import { validateAccessToken, verifyAdmin } from '../../../middlewares/auth';
 
 const router = Router();
@@ -17,6 +18,7 @@ router.use('/api/v1/admin',
     validateAccessToken,
     verifyAdmin,
 
+    TestimonialRoutes,
     UserRoutes,
     CategoryRoutes,
     AssetsRoutes, 

@@ -1,9 +1,23 @@
-import mongoose, { Document } from 'mongoose';
+import mongoose, { Document, PaginateModel } from 'mongoose';
+import mongoosePaginate from 'mongoose-paginate-v2';
 
 import { MODELS } from '../constants/models';
 import { PROVIDER_TYPES } from '../constants/user';
 import { MediaSchema } from './embeddings/media';
 import { Media } from '../@types/media';
+
+const myCustomLabels = {
+    totalDocs: 'itemCount',
+    docs: 'data',
+    limit: 'perPage',
+    page: 'currentPage',
+    nextPage: 'next',
+    prevPage: 'prev',
+    totalPages: 'pageCount',
+    pagingCounter: 'slNo',
+    meta: 'paginator',
+};
+mongoosePaginate.paginate.options = { customLabels: myCustomLabels };
 
 interface IUser extends Document {
     providerId: string;
@@ -50,5 +64,6 @@ const schema = new mongoose.Schema<IUser>({
 });
 
 schema.index({ providerId: 1 }, { unique: true });
+schema.plugin(mongoosePaginate);
 
-export default mongoose.model(MODELS.USERS, schema);
+export default mongoose.model<IUser, PaginateModel<IUser>>(MODELS.USERS, schema);

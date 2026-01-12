@@ -71,5 +71,13 @@ class AuthService {
             isProviderVerified: user?.isProviderVerified,
         };
     }
+    async getUsers(page, limit, filterQuery) {
+        const response = await users_1.default.paginate((filterQuery || {}), {
+            page,
+            limit,
+            lean: true,
+        });
+        return response;
+    }
 }
 exports.default = new AuthService();

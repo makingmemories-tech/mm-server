@@ -16,4 +16,5 @@ exports.MODELS = {
     ORDERS: 'orders',
     COUPONS: 'coupons',
     PROMO_CODES: 'promo_codes',
+    TESTIMONIALS: 'testimonials',
 };

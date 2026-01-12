@@ -9,6 +9,7 @@ import AddressRoutes from './address';
 import PaymentRoutes from './payment';
 import OrderRoutes from './order';
 import CouponRoutes from './coupon';
+import TestimonialRoutes from './testimonial';
 
 const router = Router();
 
@@ -23,6 +24,7 @@ router.use('/api/v1/web',
     PaymentRoutes,
     OrderRoutes,
     CouponRoutes,
+    TestimonialRoutes,
 );
 
 export default router;
