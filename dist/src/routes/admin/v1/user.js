@@ -7,5 +7,5 @@ const express_1 = require("express");
 const user_controller_1 = __importDefault(require("../../../api/admin/v1/user.controller"));
 const router = (0, express_1.Router)();
 router.get('/user/profile', user_controller_1.default.getProfile);
-router.get('/users', user_controller_1.default.getUsers);
+router.post('/users', user_controller_1.default.getUsers);
 exports.default = router;
