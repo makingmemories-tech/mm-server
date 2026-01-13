@@ -36,6 +36,10 @@ class PaymentService {
             new: true,
         });
     }
+
+    async getPaymentByRazorpayOrderId(razorpayOrderId: string) {
+        return await Payments.findOne({ razorpayOrderId });
+    }
 }
 
 export default new PaymentService();

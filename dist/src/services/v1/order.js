@@ -34,6 +34,8 @@ class OrderService {
                 totalItems: 1,
                 createdAt: 1,
                 shippingLink: 1,
+                refundStatus: 1,
+                refundAmount: 1,
             },
         });
     }
@@ -59,8 +61,10 @@ class OrderService {
         if (updatedOrder.modifiedCount === 0)
             throw new Error('Failed to update shipping link');
     }
-    async updateRefundStatusByRazorpayOrderId(razorpayOrderId, refundStatus, refundAmount) {
-        return await order_1.default.updateOne({ razorpayOrderId }, {
+    async updateRefundStatusByPaymentId(paymentId, refundStatus, refundAmount) {
+        return await order_1.default.updateOne({
+            paymentId
+        }, {
             $set: {
                 refundStatus,
                 refundAmount,

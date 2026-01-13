@@ -52,24 +52,21 @@ class PaymentGatewayWebhook {
                     }
                     break;
                 }
-                case 'refund.created': {
-                    const orderId = payload?.payload?.payment?.entity?.order_id;
-
-                    if (orderId) {
-                        await OrderService.updateRefundStatusByRazorpayOrderId(orderId, ORDER_REFUND_STATUS.PROCESSING);
-                    }
-
-                    break;
-                }
 
                 case 'refund.processed': {
                     // const paymentId = payload?.payload?.refund?.entity?.payment_id;
-                    const amount = payload?.payload?.refund?.entity?.amount;
+                    const amount = (payload?.payload?.refund?.entity?.amount || 0) / 100;
                     const status = payload?.payload?.refund?.entity?.status;
                     const orderId = payload?.payload?.payment?.entity?.order_id;
 
                     if (status === 'processed' && orderId) {
-                        await OrderService.updateRefundStatusByRazorpayOrderId(orderId, ORDER_REFUND_STATUS.COMPLETED, amount);
+                        const paymentData = await PaymentService.getPaymentByRazorpayOrderId(orderId);
+                        if (paymentData) {
+                            const dbPaymentId = paymentData?._id;
+                            if (dbPaymentId) {
+                                await OrderService.updateRefundStatusByPaymentId(String(dbPaymentId), ORDER_REFUND_STATUS.COMPLETED, amount);
+                            }
+                        }
                     }
 
                     break;
@@ -79,7 +76,13 @@ class PaymentGatewayWebhook {
                     const status = payload?.payload?.refund?.entity?.status;
 
                     if (status === 'failed' && orderId) {
-                        await OrderService.updateRefundStatusByRazorpayOrderId(orderId, ORDER_REFUND_STATUS.FAILED);
+                        const paymentData = await PaymentService.getPaymentByRazorpayOrderId(orderId);
+                        if (paymentData) {
+                            const dbPaymentId = paymentData?._id;
+                            if (dbPaymentId) {
+                                await OrderService.updateRefundStatusByPaymentId(String(dbPaymentId), ORDER_REFUND_STATUS.FAILED);
+                            }
+                        }
                     }
 
                     break;
