@@ -17,6 +17,9 @@ const schema = new Schema({
         type: String,
         required: true,
     },
+    razorpayPaymentId: {
+        type: String,
+    },
     status: {
         type: String,
         required: true,

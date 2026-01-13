@@ -24,10 +24,11 @@ class PaymentService {
             },
         });
     }
-    async markPaymentAsPaid(orderId) {
+    async markPaymentAsPaid(orderId, razorpayPaymentId) {
         return await payment_2.default.findOneAndUpdate({ razorpayOrderId: orderId, status: payment_1.PAYMENT_STATUS.PENDING }, {
             $set: {
                 status: payment_1.PAYMENT_STATUS.PAID,
+                razorpayPaymentId,
             },
         }, {
             new: true,

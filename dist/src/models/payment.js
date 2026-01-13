@@ -18,6 +18,9 @@ const schema = new mongoose_1.Schema({
         type: String,
         required: true,
     },
+    razorpayPaymentId: {
+        type: String,
+    },
     status: {
         type: String,
         required: true,

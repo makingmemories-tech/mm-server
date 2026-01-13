@@ -59,6 +59,15 @@ class OrderService {
         });
         if (updatedOrder.modifiedCount === 0) throw new Error('Failed to update shipping link');
     }
+
+    async updateRefundStatusByRazorpayOrderId(razorpayOrderId: string, refundStatus: string, refundAmount?: number) {
+        return await Orders.updateOne({ razorpayOrderId }, {
+            $set: {
+                refundStatus,
+                refundAmount,
+            },
+        });
+    }
 }
 
 export default new OrderService();

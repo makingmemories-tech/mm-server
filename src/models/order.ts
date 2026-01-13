@@ -1,8 +1,9 @@
-import { model, PaginateModel, Schema } from "mongoose";
+import { model, PaginateModel, Schema, Types } from "mongoose";
 import { MODELS } from "../constants/models";
 import { PricingSchema } from "./embeddings/pricing";
 import mongoosePaginate from 'mongoose-paginate-v2';
 import { Pricing } from "../@types/pricing";
+import { ORDER_REFUND_STATUS } from "../constants/order";
 
 const myCustomLabels = {
     totalDocs: 'itemCount',
@@ -24,6 +25,10 @@ export interface IOrder {
     priceDetails: Pricing;
     totalItems: number;
     shippingLink?: string;
+    appliedPromoCodeId?: Types.ObjectId;
+    appliedCouponId?: Types.ObjectId;
+    isRefunded?: boolean;
+    refundAmount?: number;
 }
 
 const schema = new Schema({
@@ -60,6 +65,14 @@ const schema = new Schema({
     appliedCouponId: {
         type: Schema.Types.ObjectId,
         ref: MODELS.COUPONS,
+    },
+    refundStatus: {
+        type: String,
+        enum: Object.values(ORDER_REFUND_STATUS),
+        default: ORDER_REFUND_STATUS.NONE,
+    },
+    refundAmount: {
+        type: Number,
     },
 }, {
     timestamps: true,

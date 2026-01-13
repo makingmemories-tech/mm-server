@@ -7,6 +7,7 @@ const payment_1 = __importDefault(require("../../../services/v1/payment"));
 const product_1 = __importDefault(require("../../../services/v1/product"));
 const cart_1 = __importDefault(require("../../../services/v1/cart"));
 const order_1 = __importDefault(require("../../../services/v1/order"));
+const order_2 = require("../../../constants/order");
 class PaymentGatewayWebhook {
     async handleWebhook(req, res) {
         try {
@@ -19,7 +20,7 @@ class PaymentGatewayWebhook {
                     const paymentId = payload?.payload?.payment?.entity?.id;
                     if (paymentId && orderId) {
                         if (status === 'paid') {
-                            const paymentData = await payment_1.default.markPaymentAsPaid(orderId);
+                            const paymentData = await payment_1.default.markPaymentAsPaid(orderId, paymentId);
                             if (paymentData) {
                                 const dbPaymentId = paymentData?._id;
                                 if (dbPaymentId) {
@@ -38,6 +39,31 @@ class PaymentGatewayWebhook {
                                 }
                             }
                         }
+                    }
+                    break;
+                }
+                case 'refund.created': {
+                    const orderId = payload?.payload?.payment?.entity?.order_id;
+                    if (orderId) {
+                        await order_1.default.updateRefundStatusByRazorpayOrderId(orderId, order_2.ORDER_REFUND_STATUS.PROCESSING);
+                    }
+                    break;
+                }
+                case 'refund.processed': {
+                    // const paymentId = payload?.payload?.refund?.entity?.payment_id;
+                    const amount = payload?.payload?.refund?.entity?.amount;
+                    const status = payload?.payload?.refund?.entity?.status;
+                    const orderId = payload?.payload?.payment?.entity?.order_id;
+                    if (status === 'processed' && orderId) {
+                        await order_1.default.updateRefundStatusByRazorpayOrderId(orderId, order_2.ORDER_REFUND_STATUS.COMPLETED, amount);
+                    }
+                    break;
+                }
+                case 'refund.failed': {
+                    const orderId = payload?.payload?.payment?.entity?.order_id;
+                    const status = payload?.payload?.refund?.entity?.status;
+                    if (status === 'failed' && orderId) {
+                        await order_1.default.updateRefundStatusByRazorpayOrderId(orderId, order_2.ORDER_REFUND_STATUS.FAILED);
                     }
                     break;
                 }

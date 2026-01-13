@@ -7,6 +7,7 @@ const mongoose_1 = require("mongoose");
 const models_1 = require("../constants/models");
 const pricing_1 = require("./embeddings/pricing");
 const mongoose_paginate_v2_1 = __importDefault(require("mongoose-paginate-v2"));
+const order_1 = require("../constants/order");
 const myCustomLabels = {
     totalDocs: 'itemCount',
     docs: 'data',
@@ -53,6 +54,14 @@ const schema = new mongoose_1.Schema({
     appliedCouponId: {
         type: mongoose_1.Schema.Types.ObjectId,
         ref: models_1.MODELS.COUPONS,
+    },
+    refundStatus: {
+        type: String,
+        enum: Object.values(order_1.ORDER_REFUND_STATUS),
+        default: order_1.ORDER_REFUND_STATUS.NONE,
+    },
+    refundAmount: {
+        type: Number,
     },
 }, {
     timestamps: true,
