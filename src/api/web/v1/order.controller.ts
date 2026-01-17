@@ -17,10 +17,10 @@ class OrderController {
             page = 1,
         } = req.query || {};
 
-        const skip = (Number(page) - 1) * Number(limit);
+        // const skip = (Number(page) - 1) * Number(limit);
         if (Number(limit) > 50) limit = 50;
 
-        const orders = await OrderService.getOrders(userId, skip, Number(limit) + 1);
+        const orders = await OrderService.getOrders(userId, Number(page), Number(limit) + 1);
 
         res.status(200).json({
             data: orders?.data,

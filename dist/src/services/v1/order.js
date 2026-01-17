@@ -16,11 +16,11 @@ class OrderService {
             appliedPromoCodeId,
         }).save());
     }
-    async getOrders(userId, skip, limit) {
+    async getOrders(userId, page, limit) {
         return await order_1.default.paginate({
             userId,
         }, {
-            skip,
+            page,
             limit,
             lean: true,
             sort: {
@@ -42,9 +42,9 @@ class OrderService {
     async getOrderById(orderId) {
         return await order_1.default.findById(orderId).lean();
     }
-    async getAllOrders(skip, limit) {
+    async getAllOrders(page, limit) {
         return await order_1.default.paginate({}, {
-            skip,
+            page,
             limit,
             lean: true,
             sort: {

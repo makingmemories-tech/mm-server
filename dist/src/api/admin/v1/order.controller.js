@@ -15,8 +15,7 @@ class OrderController {
                 message: 'Invalid page or limit',
             });
         }
-        const skip = (pageNumber - 1) * limitNumber;
-        const response = await order_1.default.getAllOrders(skip, limitNumber);
+        const response = await order_1.default.getAllOrders(pageNumber, limitNumber);
         res.status(200).json({
             message: 'Orders fetched successfully',
             data: response?.data,

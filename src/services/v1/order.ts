@@ -14,11 +14,11 @@ class OrderService {
         }).save());
     }
 
-    async getOrders(userId: string, skip: number, limit: number) {
+    async getOrders(userId: string, page: number, limit: number) {
         return await Orders.paginate({
             userId,
         }, {
-            skip,
+            page,
             limit,
             lean: true,
             sort: {
@@ -42,9 +42,9 @@ class OrderService {
         return await Orders.findById(orderId).lean();
     }
 
-    async getAllOrders(skip: number, limit: number) {
+    async getAllOrders(page: number, limit: number) {
         return await Orders.paginate({}, {
-            skip,
+            page,
             limit,
             lean: true,
             sort: {
