@@ -295,8 +295,16 @@ class ProductService {
         return products;
     }
 
-    async getCompleteProductDetails(productId: string) {
-        return await Products.findOne({ _id: productId }).lean();
+    async getCompleteProductDetails(productId: string, includeVariants = true) {
+        const product = await Products.findOne({ _id: productId }).lean();
+        if (product?.parentProductId) throw new Error('Product is a variant');
+        const variants = includeVariants ? await Products.find({
+            parentProductId: productId,
+        }).lean() : [];
+        return {
+            product,
+            variants,
+        };
     }
 }
 

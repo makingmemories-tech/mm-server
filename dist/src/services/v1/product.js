@@ -276,8 +276,17 @@ class ProductService {
         }).lean();
         return products;
     }
-    async getCompleteProductDetails(productId) {
-        return await products_1.default.findOne({ _id: productId }).lean();
+    async getCompleteProductDetails(productId, includeVariants = true) {
+        const product = await products_1.default.findOne({ _id: productId }).lean();
+        if (product?.parentProductId)
+            throw new Error('Product is a variant');
+        const variants = includeVariants ? await products_1.default.find({
+            parentProductId: productId,
+        }).lean() : [];
+        return {
+            product,
+            variants,
+        };
     }
 }
 exports.default = new ProductService();

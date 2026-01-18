@@ -7,6 +7,7 @@ const product_1 = __importDefault(require("../../../services/v1/product"));
 const product_2 = require("./validations/product");
 const mongoose_1 = require("mongoose");
 const currency_symbol_map_1 = __importDefault(require("currency-symbol-map"));
+const attribute_1 = __importDefault(require("../../../services/v1/attribute"));
 class ProductController {
     async createProduct(req, res) {
         const validate = product_2.CreateProductValidation.safeParse(req.body);
@@ -117,13 +118,16 @@ class ProductController {
             return res.status(400).json({
                 message: 'Invalid product ID',
             });
-        const product = await product_1.default.getCompleteProductDetails(productId);
+        const attributes = await attribute_1.default.getAttributesByProductId(productId);
+        const { product, variants, } = await product_1.default.getCompleteProductDetails(productId, attributes?.length > 0);
         if (!product)
             return res.status(404).json({
                 message: 'Product not found',
             });
         res.status(200).json({
             data: product,
+            variants,
+            attributes,
         });
     }
 }

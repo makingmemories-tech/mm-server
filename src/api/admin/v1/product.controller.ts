@@ -3,6 +3,7 @@ import ProductService from "../../../services/v1/product";
 import { CreateProductValidation, CreateVariantProductValidation } from "./validations/product";
 import { Types } from "mongoose";
 import getSymbolFromCurrency from 'currency-symbol-map'
+import AttributeService from "../../../services/v1/attribute";
 
 class ProductController {
     async createProduct(req: Request, res: Response) {
@@ -181,7 +182,11 @@ class ProductController {
             message: 'Invalid product ID',
         });
 
-        const product = await ProductService.getCompleteProductDetails(productId);
+        const attributes = await AttributeService.getAttributesByProductId(productId);
+        const {
+            product,
+            variants,
+        } = await ProductService.getCompleteProductDetails(productId, attributes?.length > 0);
 
         if (!product) return res.status(404).json({
             message: 'Product not found',
@@ -189,6 +194,8 @@ class ProductController {
 
         res.status(200).json({
             data: product,
+            variants,
+            attributes,
         });
     }
 }

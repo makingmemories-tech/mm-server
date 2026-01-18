@@ -46,10 +46,14 @@ class AttributeService {
         return await attributes_1.default.find({
             productId,
         }, {
+            _id: 1,
             name: 1,
             description: 1,
             options: 1,
             priority: 1,
+            productId: 1,
+            createdAt: 1,
+            updatedAt: 1,
         }).sort({ priority: 1 }).lean();
     }
 }
