@@ -30,12 +30,20 @@ const CreateProductValidation = zod_1.default.object({
     inventory: zod_1.default.number().optional(),
     isFeatured: zod_1.default.boolean().optional(),
     taxValue: zod_1.default.number().optional(),
+    perLayerPriceDetails: zod_1.default.object({
+        price: zod_1.default.number(),
+        currencyCode: zod_1.default.string(),
+    }).optional(),
 });
 exports.CreateProductValidation = CreateProductValidation;
 const CreateVariantProductValidation = zod_1.default.object({
     title: zod_1.default.string().optional(),
     description: zod_1.default.string().optional(),
     priceDetails: zod_1.default.object({
+        price: zod_1.default.number(),
+        currencyCode: zod_1.default.string(),
+    }).optional(),
+    perLayerPriceDetails: zod_1.default.object({
         price: zod_1.default.number(),
         currencyCode: zod_1.default.string(),
     }).optional(),

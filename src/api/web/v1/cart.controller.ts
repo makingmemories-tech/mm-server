@@ -4,6 +4,7 @@ import { AddToCartValidation, UpdateCartItemValidation } from "./validations/car
 import CartService from "../../../services/v1/cart";
 import { Types } from "mongoose";
 import ProductService from "../../../services/v1/product";
+import DesignService from "../../../services/v1/design";
 
 class CartController {
     async addToCart(req: Request, res: Response) {
@@ -20,7 +21,7 @@ class CartController {
                 message: validate.error.message,
             });
         }
-        const { productId, quantity, customizedMedia } = validate.data;
+        const { productId, designId, quantity } = validate.data;
 
         const productInventory = await ProductService.getProductInventory([productId]);
 
@@ -34,7 +35,8 @@ class CartController {
             });
         }
 
-        await CartService.addProduct(userId, productId, quantity, customizedMedia);
+        await CartService.addProduct(userId, productId, designId, quantity);
+        await DesignService.lockDesign(designId);
 
         res.status(200).json({
             message: 'Item added to cart successfully',
@@ -57,7 +59,11 @@ class CartController {
             });
         }
 
-        await CartService.removeProduct(userId, cartItemId);
+        const cartItem = await CartService.getCartItemById(cartItemId);
+        if (cartItem) {
+            await DesignService.deleteDesign(String(cartItem?.designId));
+            await CartService.removeProduct(userId, cartItemId);
+        }
 
         res.status(200).json({
             message: 'Item removed from cart successfully',
@@ -87,9 +93,9 @@ class CartController {
                 message: validate.error.message,
             });
         }
-        const { quantity, addCustomizedMedia, removeCustomizedMedia } = validate.data;
+        const { quantity } = validate.data;
 
-        await CartService.updateProduct(userId, cartItemId, quantity, addCustomizedMedia, removeCustomizedMedia);
+        await CartService.updateProduct(userId, cartItemId, quantity);
 
         res.status(200).json({
             message: 'Cart item updated successfully',

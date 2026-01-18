@@ -1,17 +1,16 @@
 import { Types } from "mongoose";
-import { Media } from "../../@types/media";
 import Cart from "../../models/cart";
 import { IProduct } from "../../models/products";
 import ProductService from "./product";
 import { CartItem } from "../../@types/cart";
 
 class CartService {
-    async addProduct(userId: string, productId: string, quantity: number, customizedMedia?: Media[]) {
+    async addProduct(userId: string, productId: string, designId: string, quantity: number) {
         return await (new Cart({
             userId,
             productId,
+            designId,
             quantity,
-            customizedMedia,
         }).save());
     }
 
@@ -19,23 +18,11 @@ class CartService {
         return await Cart.deleteOne({ userId, _id: new Types.ObjectId(cartItemId), paymentId: { $exists: false } });
     }
 
-    async updateProduct(userId: string, cartItemId: string, quantity?: number, addCustomizedMedia?: Media[], removeCustomizedMedia?: string[]) {
-        const updatedRemoveCustomizedMedia = removeCustomizedMedia?.map((value) => new Types.ObjectId(value)) || [];
-        const updatedAddCustomizedMedia = addCustomizedMedia?.map((value) => ({
-            ...value,
-            _id: new Types.ObjectId(),
-        }));
-
+    async updateProduct(userId: string, cartItemId: string, quantity?: number) {
         return await Cart.updateOne({ userId, _id: new Types.ObjectId(cartItemId), paymentId: { $exists: false } }, [
             {
                 $set: {
                     quantity,
-                    customizedMedia: {
-                        $concatArrays: [
-                            { $filter: { input: "$customizedMedia", as: "m", cond: { $not: { $in: ["$$m._id", updatedRemoveCustomizedMedia] } } } },
-                            updatedAddCustomizedMedia,
-                        ],
-                    },
                 },
             },
         ]);
@@ -45,8 +32,8 @@ class CartService {
         const cartItems = await Cart.find({ userId, paymentId: { $exists: false } }, {
             userId: 1,
             productId: 1,
+            designId: 1,
             quantity: 1,
-            customizedMedia: 1,
             createdAt: 1,
             updatedAt: 1,
         }).populate('productId', {
@@ -87,8 +74,8 @@ class CartService {
         return await Cart.insertMany(cartItems.map((item) => ({
             userId: item?.userId,
             productId: item?.productId,
+            designId: item?.designId,
             quantity: item?.quantity,
-            customizedMedia: item?.customizedMedia,
             paymentId,
         })));
     }
@@ -113,8 +100,8 @@ class CartService {
         const cartItems = await Cart.find({ paymentId, userId }, {
             userId: 1,
             productId: 1,
+            designId: 1,
             quantity: 1,
-            customizedMedia: 1,
             createdAt: 1,
             updatedAt: 1,
         }).populate('productId', {
@@ -168,6 +155,10 @@ class CartService {
                 },
             };
         });
+    }
+
+    async getCartItemById(cartItemId: string) {
+        return await Cart.findById(cartItemId).lean();
     }
 }
 

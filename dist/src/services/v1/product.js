@@ -7,7 +7,7 @@ const mongoose_1 = require("mongoose");
 const products_1 = __importDefault(require("../../models/products"));
 const products_2 = require("../../constants/products");
 class ProductService {
-    async createProduct(title, description, categoryId, type, media, customizations, priceDetails, specifications, inventory, isFeatured, taxValue) {
+    async createProduct(title, description, categoryId, type, media, customizations, priceDetails, specifications, inventory, isFeatured, taxValue, perLayerPriceDetails) {
         return await (new products_1.default({
             title,
             description,
@@ -23,6 +23,7 @@ class ProductService {
                 taxType: products_2.TAX_TYPE.PERCENTAGE,
                 taxValue,
             },
+            perLayerPriceDetails,
         }).save());
     }
     async createVariantProduct(parentProductId, options, groupingAttributes) {
@@ -69,6 +70,8 @@ class ProductService {
             product.categoryId = options.categoryId;
         if (options.priceDetails)
             product.priceDetails = options.priceDetails;
+        if (options.perLayerPriceDetails)
+            product.perLayerPriceDetails = options.perLayerPriceDetails;
         if (options.inventory)
             product.inventory = options.inventory;
         if (options.isFeatured)
@@ -164,6 +167,7 @@ class ProductService {
             title: 1,
             media: 1,
             priceDetails: 1,
+            perLayerPriceDetails: 1,
             description: 1,
             specifications: 1,
             customizations: 1,
@@ -182,6 +186,7 @@ class ProductService {
             title: 1,
             media: 1,
             priceDetails: 1,
+            perLayerPriceDetails: 1,
             description: 1,
             specifications: 1,
             customizations: 1,
@@ -271,6 +276,7 @@ class ProductService {
             groupingAttributes: 1,
             inventory: 1,
             priceDetails: 1,
+            perLayerPriceDetails: 1,
             createdAt: 1,
             updatedAt: 1,
         }).lean();

@@ -21,13 +21,15 @@ class ProductController {
             type,
             media,
             priceDetails,
+            perLayerPriceDetails,
             customizations,
             specifications,
             inventory,
             isFeatured,
             taxValue,
         } = validate.data;
-        const currencySymbol = getSymbolFromCurrency(priceDetails.currencyCode);
+        const currencySymbol = getSymbolFromCurrency(priceDetails.currencyCode) || '₹';
+        const perLayerCurrencySymbol = getSymbolFromCurrency(perLayerPriceDetails?.currencyCode || '') || '₹';
 
         if (!currencySymbol) {
             return res.status(400).json({
@@ -35,6 +37,7 @@ class ProductController {
             });
         }
 
+        const conditionForPerLayerPriceDetails = perLayerPriceDetails && perLayerPriceDetails.price && perLayerPriceDetails.currencyCode && perLayerCurrencySymbol;
         await ProductService.createProduct(
             title,
             description,
@@ -51,6 +54,11 @@ class ProductController {
             inventory,
             isFeatured,
             taxValue,
+            conditionForPerLayerPriceDetails ? {
+                price: perLayerPriceDetails?.price,
+                currencyCode: perLayerPriceDetails?.currencyCode,
+                currencySymbol: perLayerCurrencySymbol,
+            } : undefined,
         );
 
         res.status(200).json({
@@ -73,6 +81,7 @@ class ProductController {
             inventory,
             isFeatured,
             taxValue,
+            perLayerPriceDetails,
         } = req.body || {};
 
         if (!productId || !Types.ObjectId.isValid(productId)) return res.status(400).json({
@@ -80,6 +89,7 @@ class ProductController {
         });
 
         const currencySymbol = getSymbolFromCurrency(priceDetails?.currencyCode);
+        const perLayerCurrencySymbol = getSymbolFromCurrency(perLayerPriceDetails?.currencyCode || '') || '₹';
         await ProductService.updateProduct(
             productId,
             {
@@ -99,6 +109,11 @@ class ProductController {
                 inventory,
                 isFeatured,
                 taxValue,
+                perLayerPriceDetails: (perLayerCurrencySymbol && perLayerPriceDetails?.price && perLayerPriceDetails?.currencyCode) ? {
+                    price: perLayerPriceDetails.price,
+                    currencyCode: perLayerPriceDetails.currencyCode,
+                    currencySymbol: perLayerCurrencySymbol,
+                } : undefined,
             }
         );
 
@@ -124,6 +139,7 @@ class ProductController {
             title,
             description,
             priceDetails,
+            perLayerPriceDetails,
             media,
             customizations,
             specifications,
@@ -139,6 +155,7 @@ class ProductController {
         }
 
         const currencySymbol = getSymbolFromCurrency(priceDetails?.currencyCode || '');
+        const perLayerCurrencySymbol = getSymbolFromCurrency(perLayerPriceDetails?.currencyCode || '') || '₹';
         const variantProduct = await ProductService.createVariantProduct(productId, {
             title,
             description,
@@ -150,6 +167,11 @@ class ProductController {
             media,
             customizations,
             specifications,
+            perLayerPriceDetails: (perLayerCurrencySymbol && perLayerPriceDetails?.price && perLayerPriceDetails?.currencyCode) ? {
+                price: perLayerPriceDetails.price,
+                currencyCode: perLayerPriceDetails.currencyCode,
+                currencySymbol: perLayerCurrencySymbol,
+            } : undefined,
         }, groupingAttributes);
 
         res.status(200).json({

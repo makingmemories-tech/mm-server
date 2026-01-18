@@ -25,12 +25,20 @@ const CreateProductValidation = z.object({
     inventory: z.number().optional(),
     isFeatured: z.boolean().optional(),
     taxValue: z.number().optional(),
+    perLayerPriceDetails: z.object({
+        price: z.number(),
+        currencyCode: z.string(),
+    }).optional(),
 });
 
 const CreateVariantProductValidation = z.object({
     title: z.string().optional(),
     description: z.string().optional(),
     priceDetails: z.object({
+        price: z.number(),
+        currencyCode: z.string(),
+    }).optional(),
+    perLayerPriceDetails: z.object({
         price: z.number(),
         currencyCode: z.string(),
     }).optional(),

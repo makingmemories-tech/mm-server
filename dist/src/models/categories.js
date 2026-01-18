@@ -12,6 +12,10 @@ const schema = new mongoose_1.Schema({
         type: String,
     },
     media: [media_1.MediaSchema],
+    isDeleted: {
+        type: Boolean,
+        default: false,
+    },
 }, {
     timestamps: true,
 });

@@ -11,6 +11,10 @@ const schema = new Schema({
         type: String,
     },
     media: [MediaSchema],
+    isDeleted: {
+        type: Boolean,
+        default: false,
+    },
 }, {
     timestamps: true,
 });

@@ -16,30 +16,37 @@ class ProductController {
                 message: validate.error.message,
             });
         }
-        const { title, description, categoryId, type, media, priceDetails, customizations, specifications, inventory, isFeatured, taxValue, } = validate.data;
-        const currencySymbol = (0, currency_symbol_map_1.default)(priceDetails.currencyCode);
+        const { title, description, categoryId, type, media, priceDetails, perLayerPriceDetails, customizations, specifications, inventory, isFeatured, taxValue, } = validate.data;
+        const currencySymbol = (0, currency_symbol_map_1.default)(priceDetails.currencyCode) || '₹';
+        const perLayerCurrencySymbol = (0, currency_symbol_map_1.default)(perLayerPriceDetails?.currencyCode || '') || '₹';
         if (!currencySymbol) {
             return res.status(400).json({
                 message: 'Invalid currency code',
             });
         }
+        const conditionForPerLayerPriceDetails = perLayerPriceDetails && perLayerPriceDetails.price && perLayerPriceDetails.currencyCode && perLayerCurrencySymbol;
         await product_1.default.createProduct(title, description, categoryId, type, media, customizations, {
             price: priceDetails.price,
             currencyCode: priceDetails.currencyCode,
             currencySymbol,
-        }, specifications, inventory, isFeatured, taxValue);
+        }, specifications, inventory, isFeatured, taxValue, conditionForPerLayerPriceDetails ? {
+            price: perLayerPriceDetails?.price,
+            currencyCode: perLayerPriceDetails?.currencyCode,
+            currencySymbol: perLayerCurrencySymbol,
+        } : undefined);
         res.status(200).json({
             message: 'Product created sucessfully',
         });
     }
     async updateProduct(req, res) {
         const productId = req.params?.productId;
-        const { title, description, categoryId, removeMedia, addMedia, priceDetails, addCustomizations, removeCustomizations, specifications, inventory, isFeatured, taxValue, } = req.body || {};
+        const { title, description, categoryId, removeMedia, addMedia, priceDetails, addCustomizations, removeCustomizations, specifications, inventory, isFeatured, taxValue, perLayerPriceDetails, } = req.body || {};
         if (!productId || !mongoose_1.Types.ObjectId.isValid(productId))
             return res.status(400).json({
                 message: 'Invalid product ID',
             });
         const currencySymbol = (0, currency_symbol_map_1.default)(priceDetails?.currencyCode);
+        const perLayerCurrencySymbol = (0, currency_symbol_map_1.default)(perLayerPriceDetails?.currencyCode || '') || '₹';
         await product_1.default.updateProduct(productId, {
             title,
             description,
@@ -57,6 +64,11 @@ class ProductController {
             inventory,
             isFeatured,
             taxValue,
+            perLayerPriceDetails: (perLayerCurrencySymbol && perLayerPriceDetails?.price && perLayerPriceDetails?.currencyCode) ? {
+                price: perLayerPriceDetails.price,
+                currencyCode: perLayerPriceDetails.currencyCode,
+                currencySymbol: perLayerCurrencySymbol,
+            } : undefined,
         });
         res.status(200).json({
             message: 'Product updated sucessfully',
@@ -74,7 +86,7 @@ class ProductController {
                 message: validate.error.message,
             });
         }
-        const { title, description, priceDetails, media, customizations, specifications, groupingAttributes, } = validate.data;
+        const { title, description, priceDetails, perLayerPriceDetails, media, customizations, specifications, groupingAttributes, } = validate.data;
         if (groupingAttributes && groupingAttributes.length > 0) {
             if (!title && !description && !priceDetails && !media && !customizations && !specifications) {
                 return res.status(400).json({
@@ -83,6 +95,7 @@ class ProductController {
             }
         }
         const currencySymbol = (0, currency_symbol_map_1.default)(priceDetails?.currencyCode || '');
+        const perLayerCurrencySymbol = (0, currency_symbol_map_1.default)(perLayerPriceDetails?.currencyCode || '') || '₹';
         const variantProduct = await product_1.default.createVariantProduct(productId, {
             title,
             description,
@@ -94,6 +107,11 @@ class ProductController {
             media,
             customizations,
             specifications,
+            perLayerPriceDetails: (perLayerCurrencySymbol && perLayerPriceDetails?.price && perLayerPriceDetails?.currencyCode) ? {
+                price: perLayerPriceDetails.price,
+                currencyCode: perLayerPriceDetails.currencyCode,
+                currencySymbol: perLayerCurrencySymbol,
+            } : undefined,
         }, groupingAttributes);
         res.status(200).json({
             message: 'Variant product created sucessfully',

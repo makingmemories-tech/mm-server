@@ -29,6 +29,7 @@ export interface IProduct {
         taxType: string,
         taxValue: number,
     };
+    perLayerPriceDetails?: Pricing;
 }
 
 const myCustomLabels = {
@@ -104,6 +105,10 @@ const schema = new Schema({
             return this.parentProductId === null || this.parentProductId === undefined;
         },
     },
+    perLayerPriceDetails: {
+        type: PricingSchema,
+        default: undefined,
+    },
     isFeatured: {
         type: Boolean,
     },
@@ -120,7 +125,11 @@ const schema = new Schema({
             type: Number,
             default: 0,
         },
-    }
+    },
+    isDeleted: {
+        type: Boolean,
+        default: false,
+    },
 }, {
     timestamps: true,
 });

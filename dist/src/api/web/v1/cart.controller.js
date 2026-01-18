@@ -7,6 +7,7 @@ const cart_1 = require("./validations/cart");
 const cart_2 = __importDefault(require("../../../services/v1/cart"));
 const mongoose_1 = require("mongoose");
 const product_1 = __importDefault(require("../../../services/v1/product"));
+const design_1 = __importDefault(require("../../../services/v1/design"));
 class CartController {
     async addToCart(req, res) {
         const userId = req.user?._id;
@@ -21,7 +22,7 @@ class CartController {
                 message: validate.error.message,
             });
         }
-        const { productId, quantity, customizedMedia } = validate.data;
+        const { productId, designId, quantity } = validate.data;
         const productInventory = await product_1.default.getProductInventory([productId]);
         if (typeof productInventory !== 'object' || !productInventory[String(productId)])
             return res.status(400).json({
@@ -32,7 +33,8 @@ class CartController {
                 message: 'Product out of stock',
             });
         }
-        await cart_2.default.addProduct(userId, productId, quantity, customizedMedia);
+        await cart_2.default.addProduct(userId, productId, designId, quantity);
+        await design_1.default.lockDesign(designId);
         res.status(200).json({
             message: 'Item added to cart successfully',
         });
@@ -50,7 +52,11 @@ class CartController {
                 message: 'Invalid product ID',
             });
         }
-        await cart_2.default.removeProduct(userId, cartItemId);
+        const cartItem = await cart_2.default.getCartItemById(cartItemId);
+        if (cartItem) {
+            await design_1.default.deleteDesign(String(cartItem?.designId));
+            await cart_2.default.removeProduct(userId, cartItemId);
+        }
         res.status(200).json({
             message: 'Item removed from cart successfully',
         });
@@ -74,8 +80,8 @@ class CartController {
                 message: validate.error.message,
             });
         }
-        const { quantity, addCustomizedMedia, removeCustomizedMedia } = validate.data;
-        await cart_2.default.updateProduct(userId, cartItemId, quantity, addCustomizedMedia, removeCustomizedMedia);
+        const { quantity } = validate.data;
+        await cart_2.default.updateProduct(userId, cartItemId, quantity);
         res.status(200).json({
             message: 'Cart item updated successfully',
         });

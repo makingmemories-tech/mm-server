@@ -1,6 +1,5 @@
 import { model, Schema } from "mongoose";
 import { MODELS } from "../constants/models";
-import { MediaSchema } from "./embeddings/media";
 
 const schema = new Schema({
     userId: {
@@ -13,11 +12,13 @@ const schema = new Schema({
         ref: MODELS.PRODUCTS,
         required: true,
     },
+    designId: {
+        type: Schema.Types.ObjectId,
+        ref: MODELS.DESIGNS,
+        required: true,
+    },
     quantity: {
         type: Number,
-    },
-    customizedMedia: {
-        type: [MediaSchema],
     },
     paymentId: {
         type: Schema.Types.ObjectId,
@@ -30,6 +31,7 @@ const schema = new Schema({
 schema.index({
     userId: 1,
     productId: 1,
+    designId: 1,
 }, {
     unique: true,
     partialFilterExpression: {

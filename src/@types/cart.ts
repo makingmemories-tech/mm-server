@@ -1,12 +1,11 @@
 import { Types } from "mongoose";
-import { Media } from "./media";
 import { Pricing } from "./pricing";
 
 export interface CartItem {
     _id?: Types.ObjectId;
     userId: Types.ObjectId;
     quantity?: number;
-    customizedMedia?: Media[];
+    designId?: Types.ObjectId;
     productData?: {
         _id?: string;
         categoryId?: string;

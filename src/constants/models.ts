@@ -14,4 +14,5 @@ export const MODELS = {
     COUPONS: 'coupons',
     PROMO_CODES: 'promo_codes',
     TESTIMONIALS: 'testimonials',
+    DESIGNS: 'designs',
 }

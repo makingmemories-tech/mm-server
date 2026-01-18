@@ -6,7 +6,7 @@ import { Specification } from "../../@types/product";
 import { TAX_TYPE } from "../../constants/products";
 
 class ProductService {
-    async createProduct(title: string, description: string, categoryId: string, type: string, media: Media[], customizations: Media[], priceDetails: Pricing, specifications?: Specification[], inventory?: number, isFeatured?: boolean, taxValue?: number) {
+    async createProduct(title: string, description: string, categoryId: string, type: string, media: Media[], customizations: Media[], priceDetails: Pricing, specifications?: Specification[], inventory?: number, isFeatured?: boolean, taxValue?: number, perLayerPriceDetails?: Pricing) {
         return await (new Products({
             title,
             description,
@@ -22,6 +22,7 @@ class ProductService {
                 taxType: TAX_TYPE.PERCENTAGE,
                 taxValue,
             },
+            perLayerPriceDetails,
         }).save());
     }
 
@@ -29,6 +30,7 @@ class ProductService {
         title?: string;
         description?: string;
         priceDetails?: Pricing;
+        perLayerPriceDetails?: Pricing;
         media?: Media[];
         customizations?: Media[];
         specifications?: Specification[];
@@ -74,6 +76,7 @@ class ProductService {
         description?: string;
         categoryId?: string;
         priceDetails?: Pricing;
+        perLayerPriceDetails?: Pricing;
         removeMedia?: string[];
         addMedia?: Media[];
         addCustomizations?: Media[];
@@ -89,6 +92,7 @@ class ProductService {
         if (options.description) product.description = options.description;
         if (options.categoryId) product.categoryId = options.categoryId;
         if (options.priceDetails) product.priceDetails = options.priceDetails;
+        if (options.perLayerPriceDetails) product.perLayerPriceDetails = options.perLayerPriceDetails;
         if (options.inventory) product.inventory = options.inventory;
         if (options.isFeatured) product.isFeatured = options.isFeatured;
         if (options.taxValue) product.tax = {
@@ -180,6 +184,7 @@ class ProductService {
             title: 1,
             media: 1,
             priceDetails: 1,
+            perLayerPriceDetails: 1,
             description: 1,
             specifications: 1,
             customizations: 1,
@@ -197,6 +202,7 @@ class ProductService {
             title: 1,
             media: 1,
             priceDetails: 1,
+            perLayerPriceDetails: 1,
             description: 1,
             specifications: 1,
             customizations: 1,
@@ -288,6 +294,7 @@ class ProductService {
             groupingAttributes: 1,
             inventory: 1,
             priceDetails: 1,
+            perLayerPriceDetails: 1,
             createdAt: 1,
             updatedAt: 1,
         }).lean();

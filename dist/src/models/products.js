@@ -78,6 +78,10 @@ const schema = new mongoose_1.Schema({
             return this.parentProductId === null || this.parentProductId === undefined;
         },
     },
+    perLayerPriceDetails: {
+        type: pricing_1.PricingSchema,
+        default: undefined,
+    },
     isFeatured: {
         type: Boolean,
     },
@@ -94,7 +98,11 @@ const schema = new mongoose_1.Schema({
             type: Number,
             default: 0,
         },
-    }
+    },
+    isDeleted: {
+        type: Boolean,
+        default: false,
+    },
 }, {
     timestamps: true,
 });
