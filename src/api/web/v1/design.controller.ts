@@ -53,14 +53,8 @@ class DesignController {
         }
 
         const design = await DesignService.getDesignByProductIdAndUserId(productId, userId);
-        if (!design) {
-            return res.status(404).json({
-                message: 'Design not found',
-            });
-        }
-
         res.status(200).json({
-            data: design,
+            data: design || {},
         });
     }
 }

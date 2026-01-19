@@ -5,4 +5,6 @@ interface Design {
     thumbnails: Media[];
 }
 
-export default Design;
+export {
+    Design,
+};

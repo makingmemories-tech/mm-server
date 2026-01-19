@@ -1,4 +1,4 @@
-import Design from "../../@types/design";
+import { Design } from "../../@types/design";
 import Designs from "../../models/designs";
 
 class DesignService {
