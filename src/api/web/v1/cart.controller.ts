@@ -21,7 +21,7 @@ class CartController {
                 message: validate.error.message,
             });
         }
-        const { productId, designId, quantity } = validate.data;
+        const { productId, quantity } = validate.data;
 
         const productInventory = await ProductService.getProductInventory([productId]);
 
@@ -35,8 +35,22 @@ class CartController {
             });
         }
 
-        await CartService.addProduct(userId, productId, designId, quantity);
-        await DesignService.lockDesign(designId);
+        const design = await DesignService.getDesignByProductIdAndUserId(productId, userId);
+        if (!design) {
+            return res.status(400).json({
+                message: 'Design not found',
+            });
+        }
+
+        const designId = design?._id;
+        if (!designId || !Types.ObjectId.isValid(designId)) {
+            return res.status(400).json({
+                message: 'Invalid design ID',
+            });
+        }
+
+        await CartService.addProduct(userId, productId, String(designId), quantity);
+        await DesignService.lockDesign(String(designId));
 
         res.status(200).json({
             message: 'Item added to cart successfully',

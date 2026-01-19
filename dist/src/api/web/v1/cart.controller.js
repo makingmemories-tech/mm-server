@@ -22,7 +22,7 @@ class CartController {
                 message: validate.error.message,
             });
         }
-        const { productId, designId, quantity } = validate.data;
+        const { productId, quantity } = validate.data;
         const productInventory = await product_1.default.getProductInventory([productId]);
         if (typeof productInventory !== 'object' || !productInventory[String(productId)])
             return res.status(400).json({
@@ -33,8 +33,20 @@ class CartController {
                 message: 'Product out of stock',
             });
         }
-        await cart_2.default.addProduct(userId, productId, designId, quantity);
-        await design_1.default.lockDesign(designId);
+        const design = await design_1.default.getDesignByProductIdAndUserId(productId, userId);
+        if (!design) {
+            return res.status(400).json({
+                message: 'Design not found',
+            });
+        }
+        const designId = design?._id;
+        if (!designId || !mongoose_1.Types.ObjectId.isValid(designId)) {
+            return res.status(400).json({
+                message: 'Invalid design ID',
+            });
+        }
+        await cart_2.default.addProduct(userId, productId, String(designId), quantity);
+        await design_1.default.lockDesign(String(designId));
         res.status(200).json({
             message: 'Item added to cart successfully',
         });

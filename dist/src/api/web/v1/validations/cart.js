@@ -10,9 +10,6 @@ const AddToCartValidation = zod_1.default.object({
     productId: zod_1.default.string().refine((value) => mongoose_1.Types.ObjectId.isValid(value), {
         message: 'Invalid product ID',
     }),
-    designId: zod_1.default.string().refine((value) => mongoose_1.Types.ObjectId.isValid(value), {
-        message: 'Invalid design ID',
-    }),
     quantity: zod_1.default.number().min(1),
 });
 exports.AddToCartValidation = AddToCartValidation;
