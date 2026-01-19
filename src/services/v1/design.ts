@@ -1,3 +1,4 @@
+import Design from "../../@types/design";
 import Designs from "../../models/designs";
 
 class DesignService {
@@ -20,6 +21,36 @@ class DesignService {
                 isDeleted: true,
             },
         });
+    }
+
+    async createOrUpdateDesignByProductIdAndUserId(productId: string, userId: string, design: Partial<Design>) {
+        return await Designs.updateOne({
+            productId,
+            userId,
+            isLocked: false,
+            isDeleted: false,
+        }, {
+            $set: {
+                ...design,
+            },
+        }, {
+            upsert: true,
+        });
+    }
+
+    async getDesignByProductIdAndUserId(productId: string, userId: string) {
+        return await Designs.findOne({
+            productId,
+            userId,
+            isLocked: false,
+            isDeleted: false,
+        }, {
+            productId: 1,
+            layers: 1,
+            thumbnails: 1,
+            createdAt: 1,
+            updatedAt: 1,
+        }).lean();
     }
 }
 

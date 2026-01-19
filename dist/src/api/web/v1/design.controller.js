@@ -1,0 +1,62 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const mongoose_1 = require("mongoose");
+const design_1 = require("./validations/design");
+const design_2 = __importDefault(require("../../../services/v1/design"));
+class DesignController {
+    async createOrUpdateDesign(req, res) {
+        const userId = req.user?._id;
+        if (!userId || !mongoose_1.Types.ObjectId.isValid(userId)) {
+            return res.status(401).json({
+                message: 'Unauthorized',
+            });
+        }
+        const { productId } = req.params || {};
+        if (!productId || !mongoose_1.Types.ObjectId.isValid(productId)) {
+            return res.status(400).json({
+                message: 'Invalid product ID',
+            });
+        }
+        const validate = design_1.CreateOrUpdateDesignValidation.safeParse(req.body);
+        if (!validate.success) {
+            return res.status(400).json({
+                message: validate.error.message,
+            });
+        }
+        const { layers, thumbnails } = validate.data;
+        await design_2.default.createOrUpdateDesignByProductIdAndUserId(productId, userId, {
+            layers,
+            thumbnails,
+        });
+        res.status(200).json({
+            message: 'Design created or updated successfully',
+        });
+    }
+    async getDesign(req, res) {
+        const userId = req.user?._id;
+        if (!userId || !mongoose_1.Types.ObjectId.isValid(userId)) {
+            return res.status(401).json({
+                message: 'Unauthorized',
+            });
+        }
+        const { productId } = req.params || {};
+        if (!productId || !mongoose_1.Types.ObjectId.isValid(productId)) {
+            return res.status(400).json({
+                message: 'Invalid product ID',
+            });
+        }
+        const design = await design_2.default.getDesignByProductIdAndUserId(productId, userId);
+        if (!design) {
+            return res.status(404).json({
+                message: 'Design not found',
+            });
+        }
+        res.status(200).json({
+            data: design,
+        });
+    }
+}
+exports.default = new DesignController();

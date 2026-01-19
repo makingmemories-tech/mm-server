@@ -24,5 +24,33 @@ class DesignService {
             },
         });
     }
+    async createOrUpdateDesignByProductIdAndUserId(productId, userId, design) {
+        return await designs_1.default.updateOne({
+            productId,
+            userId,
+            isLocked: false,
+            isDeleted: false,
+        }, {
+            $set: {
+                ...design,
+            },
+        }, {
+            upsert: true,
+        });
+    }
+    async getDesignByProductIdAndUserId(productId, userId) {
+        return await designs_1.default.findOne({
+            productId,
+            userId,
+            isLocked: false,
+            isDeleted: false,
+        }, {
+            productId: 1,
+            layers: 1,
+            thumbnails: 1,
+            createdAt: 1,
+            updatedAt: 1,
+        }).lean();
+    }
 }
 exports.default = new DesignService();

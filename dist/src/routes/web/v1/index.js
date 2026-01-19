@@ -15,6 +15,7 @@ const payment_1 = __importDefault(require("./payment"));
 const order_1 = __importDefault(require("./order"));
 const coupon_1 = __importDefault(require("./coupon"));
 const testimonial_1 = __importDefault(require("./testimonial"));
+const design_1 = __importDefault(require("./design"));
 const router = (0, express_1.Router)();
-router.use('/api/v1/web', auth_1.default, user_1.default, config_1.default, product_1.default, category_1.default, cart_1.default, address_1.default, payment_1.default, order_1.default, coupon_1.default, testimonial_1.default);
+router.use('/api/v1/web', auth_1.default, user_1.default, config_1.default, product_1.default, category_1.default, cart_1.default, address_1.default, payment_1.default, order_1.default, coupon_1.default, testimonial_1.default, design_1.default);
 exports.default = router;
