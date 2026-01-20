@@ -3,6 +3,7 @@ import Cart from "../../models/cart";
 import { IProduct } from "../../models/products";
 import ProductService from "./product";
 import { CartItem } from "../../@types/cart";
+import { IDesign } from "../../models/designs";
 
 class CartService {
     async addProduct(userId: string, productId: string, designId: string, quantity: number) {
@@ -46,15 +47,22 @@ class CartService {
             ...(includeProductTax ? {
                 tax: 1,
             } : {}),
+        }).populate('designId', {
+            _id: 1,
+            thumbnails: {
+                $slice: 1,
+            },
         }).lean();
 
         return cartItems.map((item) => {
             const {
                 productId,
+                designId,
                 ...restItem
             } = item;
             const quantity = restItem?.quantity ?? 0;
             const productData = (productId as unknown) as Partial<IProduct> & { _id?: string };
+            const designData = (designId as unknown) as Partial<IDesign> & { _id?: string };
             return {
                 ...restItem,
                 quantity,
@@ -65,6 +73,7 @@ class CartService {
                     inventory: productData?.inventory,
                     tax: productData?.tax,
                 },
+                designData,
             };
         });
     }

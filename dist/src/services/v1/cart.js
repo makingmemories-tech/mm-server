@@ -45,11 +45,17 @@ class CartService {
             ...(includeProductTax ? {
                 tax: 1,
             } : {}),
+        }).populate('designId', {
+            _id: 1,
+            thumbnails: {
+                $slice: 1,
+            },
         }).lean();
         return cartItems.map((item) => {
-            const { productId, ...restItem } = item;
+            const { productId, designId, ...restItem } = item;
             const quantity = restItem?.quantity ?? 0;
             const productData = productId;
+            const designData = designId;
             return {
                 ...restItem,
                 quantity,
@@ -60,6 +66,7 @@ class CartService {
                     inventory: productData?.inventory,
                     tax: productData?.tax,
                 },
+                designData,
             };
         });
     }

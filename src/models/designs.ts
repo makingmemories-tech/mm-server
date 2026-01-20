@@ -1,8 +1,18 @@
-import { model, Schema } from "mongoose";
+import { model, Schema, Types } from "mongoose";
 import { MODELS } from "../constants/models";
 import { MediaSchema } from "./embeddings/media";
+import { Media } from "../@types/media";
 
-const schema = new Schema({
+export interface IDesign {
+    userId: Types.ObjectId;
+    productId: Types.ObjectId;
+    layers?: any[];
+    thumbnails?: Media[];
+    isLocked: boolean;
+    isDeleted: boolean;
+}
+
+const schema = new Schema<IDesign>({
     userId: {
         type: Schema.Types.ObjectId,
         ref: MODELS.USERS,

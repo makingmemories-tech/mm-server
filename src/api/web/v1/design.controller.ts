@@ -26,9 +26,10 @@ class DesignController {
             });
         }
         const { layers, thumbnails } = validate.data;
+        const layersArray = layers ? JSON.parse(layers) : [];
 
         await DesignService.createOrUpdateDesignByProductIdAndUserId(productId, userId, {
-            layers,
+            layers: layersArray,
             thumbnails,
         });
 

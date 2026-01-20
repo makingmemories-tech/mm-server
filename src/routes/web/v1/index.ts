@@ -11,6 +11,7 @@ import OrderRoutes from './order';
 import CouponRoutes from './coupon';
 import TestimonialRoutes from './testimonial';
 import DesignRoutes from './design';
+import AssetsRoutes from './assets';
 
 const router = Router();
 
@@ -27,6 +28,7 @@ router.use('/api/v1/web',
     CouponRoutes,
     TestimonialRoutes,
     DesignRoutes,
+    AssetsRoutes,
 );
 
 export default router;
