@@ -1,6 +1,5 @@
 import Env from "../../config/env";
 import cloudinary from '../../config/cloudinary';
-import { CLOUDINARY_FOLDERS } from "../../constants/cloudinary";
 
 const cloud_name = Env.CLOUDINARY_CLOUD_NAME;
 const api_key = Env.CLOUDINARY_API_KEY;
