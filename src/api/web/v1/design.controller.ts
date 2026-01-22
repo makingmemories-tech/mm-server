@@ -30,7 +30,7 @@ class DesignController {
 
         await DesignService.createOrUpdateDesignByProductIdAndUserId(productId, userId, {
             layers: layersArray,
-            thumbnails,
+            ...((thumbnails && Array.isArray(thumbnails) && thumbnails.length > 0) ? { thumbnails } : {}),
         });
 
         res.status(200).json({

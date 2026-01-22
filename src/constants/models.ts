@@ -15,4 +15,5 @@ export const MODELS = {
     PROMO_CODES: 'promo_codes',
     TESTIMONIALS: 'testimonials',
     DESIGNS: 'designs',
+    USER_MEDIA: 'user_media',
 }

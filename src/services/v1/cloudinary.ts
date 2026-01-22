@@ -1,5 +1,6 @@
 import Env from "../../config/env";
 import cloudinary from '../../config/cloudinary';
+import { CLOUDINARY_FOLDERS } from "../../constants/cloudinary";
 
 const cloud_name = Env.CLOUDINARY_CLOUD_NAME;
 const api_key = Env.CLOUDINARY_API_KEY;
@@ -8,7 +9,7 @@ const api_secret = Env.CLOUDINARY_API_SECRET || '';
 class CloudinaryService {
     async generatePOSTUrl(isTemporary: boolean, folder?: string) {
         const timestamp = Math.round(new Date().getTime() / 1000);
-        const folderPath = `${isTemporary ? 'temporary' : 'permanent'}${folder ? `/${folder}` : ''}`;
+        const folderPath = `${isTemporary ? CLOUDINARY_FOLDERS.TEMPORARY : CLOUDINARY_FOLDERS.PERMANENT}${folder ? `/${folder}` : ''}`;
         const signature = cloudinary.utils.api_sign_request({
             timestamp,
             folder: folderPath,
