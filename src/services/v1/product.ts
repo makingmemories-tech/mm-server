@@ -258,6 +258,10 @@ class ProductService {
                     parentProductId: null,
                 },
             ],
+            inventory: {
+                $gt: 0,
+            },
+            isDeleted: false,
         }, {
             title: 1,
             categoryId: 1,
