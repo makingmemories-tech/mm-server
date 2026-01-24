@@ -1,6 +1,6 @@
 import { model, PaginateModel, Schema } from 'mongoose';
 import { MODELS } from '../constants/models';
-import { PRODUCT_TYPE, TAX_TYPE } from '../constants/products';
+import { PRODUCT_TYPE } from '../constants/products';
 import { MediaSchema } from './embeddings/media';
 import { PricingSchema } from './embeddings/pricing';
 import mongoosePaginate from 'mongoose-paginate-v2';
