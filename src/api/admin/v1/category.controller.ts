@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 
 import CategoryService from '../../../services/v1/category';
+import AssetsUtils from "../../../utils/assets";
 import { Types } from "mongoose";
 
 class CategoryController {
@@ -12,16 +13,25 @@ class CategoryController {
                 url,
                 dimensions,
                 isThumbnail,
-                key,
             }
         } = req.body || {};
+
+        if (!url) {
+            return res.status(400).json({
+                message: 'Media URL is required',
+            });
+        }
+
+        const asset = await AssetsUtils.moveAssetToPermanent({
+            url,
+        });
 
         await CategoryService.createCategory(
             name,
             description,
             [{
-                key,
-                url,
+                key: asset.key,
+                url: asset.url,
                 dimensions,
                 isThumbnail,
             }],
@@ -44,6 +54,16 @@ class CategoryController {
         if (!categoryId || !Types.ObjectId.isValid(categoryId)) return res.status(400).json({
             message: 'Invalid category ID',
         });
+
+        if (addMedia) {
+            for (const media of addMedia) {
+                const asset = await AssetsUtils.moveAssetToPermanent({
+                    url: media.url,
+                });
+                media.key = asset.key;
+                media.url = asset.url;
+            }
+        }
 
         await CategoryService.updateCategory(
             categoryId,

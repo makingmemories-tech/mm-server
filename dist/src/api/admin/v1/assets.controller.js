@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const cloudinary_1 = __importDefault(require("../../../services/v1/cloudinary"));
 class AssetsController {
     async generateSignedUrl(req, res) {
-        const { folder, isTemporary } = req.body;
+        const { folder, isTemporary = true } = req.body;
         if (!folder || typeof folder !== 'string') {
             return res.status(400).json({
                 message: 'Folder is required and must be a string',

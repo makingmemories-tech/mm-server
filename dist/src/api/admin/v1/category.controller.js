@@ -4,13 +4,22 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const category_1 = __importDefault(require("../../../services/v1/category"));
+const assets_1 = __importDefault(require("../../../utils/assets"));
 const mongoose_1 = require("mongoose");
 class CategoryController {
     async createCategory(req, res) {
-        const { name, description, media: { url, dimensions, isThumbnail, key, } } = req.body || {};
+        const { name, description, media: { url, dimensions, isThumbnail, } } = req.body || {};
+        if (!url) {
+            return res.status(400).json({
+                message: 'Media URL is required',
+            });
+        }
+        const asset = await assets_1.default.moveAssetToPermanent({
+            url,
+        });
         await category_1.default.createCategory(name, description, [{
-                key,
-                url,
+                key: asset.key,
+                url: asset.url,
                 dimensions,
                 isThumbnail,
             }]);
@@ -25,6 +34,15 @@ class CategoryController {
             return res.status(400).json({
                 message: 'Invalid category ID',
             });
+        if (addMedia) {
+            for (const media of addMedia) {
+                const asset = await assets_1.default.moveAssetToPermanent({
+                    url: media.url,
+                });
+                media.key = asset.key;
+                media.url = asset.url;
+            }
+        }
         await category_1.default.updateCategory(categoryId, {
             name,
             description,

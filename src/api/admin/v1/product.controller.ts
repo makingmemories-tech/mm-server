@@ -4,6 +4,8 @@ import { CreateProductValidation, CreateVariantProductValidation } from "./valid
 import { Types } from "mongoose";
 import getSymbolFromCurrency from 'currency-symbol-map'
 import AttributeService from "../../../services/v1/attribute";
+import AssetsUtils from "../../../utils/assets";
+import { Media } from "../../../@types/media";
 
 class ProductController {
     async createProduct(req: Request, res: Response) {
@@ -37,14 +39,52 @@ class ProductController {
             });
         }
 
+        let processedMedia: Media[] = [];
+        if (media && Array.isArray(media) && media.length > 0) {
+            const promises: Promise<Media>[] = [];
+            media.forEach((mediaObject: Media) => {
+                promises.push((async () => {
+                    const asset = await AssetsUtils.moveAssetToPermanent({
+                        url: mediaObject.url,
+                    });
+                    return {
+                        key: asset.key,
+                        url: asset.url,
+                        dimensions: mediaObject.dimensions,
+                        isThumbnail: mediaObject.isThumbnail,
+                    }
+                })());
+            })
+            processedMedia = await Promise.all(promises);
+        }
+
+        let processedCustomizations: Media[] = [];
+        if (customizations && Array.isArray(customizations) && customizations.length > 0) {
+            const promises: Promise<Media>[] = [];
+            customizations.forEach((customization: Media) => {
+                promises.push((async () => {
+                    const asset = await AssetsUtils.moveAssetToPermanent({
+                        url: customization.url,
+                    });
+                    return {
+                        key: asset.key,
+                        url: asset.url,
+                        dimensions: customization.dimensions,
+                        isThumbnail: customization.isThumbnail,
+                    }
+                })());
+            })
+            processedCustomizations = await Promise.all(promises);
+        }
+
         const conditionForPerLayerPriceDetails = perLayerPriceDetails && perLayerPriceDetails.price && perLayerPriceDetails.currencyCode && perLayerCurrencySymbol;
         await ProductService.createProduct(
             title,
             description,
             categoryId,
             type,
-            media,
-            customizations,
+            processedMedia,
+            processedCustomizations,
             {
                 price: priceDetails.price,
                 currencyCode: priceDetails.currencyCode,
@@ -88,6 +128,44 @@ class ProductController {
             message: 'Invalid product ID',
         });
 
+        let processedAddMedia: Media[] = [];
+        if (addMedia && Array.isArray(addMedia) && addMedia.length > 0) {
+            const promises: Promise<Media>[] = [];
+            addMedia.forEach((mediaObject: Media) => {
+                promises.push((async () => {
+                    const asset = await AssetsUtils.moveAssetToPermanent({
+                        url: mediaObject.url,
+                    });
+                    return {
+                        key: asset.key,
+                        url: asset.url,
+                        dimensions: mediaObject.dimensions,
+                        isThumbnail: mediaObject.isThumbnail,
+                    }
+                })());
+            })
+            processedAddMedia = await Promise.all(promises);
+        }
+
+        let processedAddCustomizations: Media[] = [];
+        if (addCustomizations && Array.isArray(addCustomizations) && addCustomizations.length > 0) {
+            const promises: Promise<Media>[] = [];
+            addCustomizations.forEach((customization: Media) => {
+                promises.push((async () => {
+                    const asset = await AssetsUtils.moveAssetToPermanent({
+                        url: customization.url,
+                    });
+                    return {
+                        key: asset.key,
+                        url: asset.url,
+                        dimensions: customization.dimensions,
+                        isThumbnail: customization.isThumbnail,
+                    }
+                })());
+            })
+            processedAddCustomizations = await Promise.all(promises);
+        }
+
         const currencySymbol = getSymbolFromCurrency(priceDetails?.currencyCode);
         const perLayerCurrencySymbol = getSymbolFromCurrency(perLayerPriceDetails?.currencyCode || '') || '₹';
         await ProductService.updateProduct(
@@ -97,13 +175,13 @@ class ProductController {
                 description,
                 categoryId,
                 removeMedia,
-                addMedia,
+                addMedia: processedAddMedia,
                 priceDetails: (currencySymbol && priceDetails?.price && priceDetails?.currencyCode) ? {
                     price: priceDetails.price,
                     currencyCode: priceDetails.currencyCode,
                     currencySymbol,
                 } : undefined,
-                addCustomizations,
+                addCustomizations: processedAddCustomizations,
                 removeCustomizations,
                 specifications,
                 inventory,
@@ -154,6 +232,44 @@ class ProductController {
             }
         }
 
+        let processedMedia: Media[] = [];
+        if (media && Array.isArray(media) && media.length > 0) {
+            const promises: Promise<Media>[] = [];
+            media.forEach((mediaObject: Media) => {
+                promises.push((async () => {
+                    const asset = await AssetsUtils.moveAssetToPermanent({
+                        url: mediaObject.url,
+                    });
+                    return {
+                        key: asset.key,
+                        url: asset.url,
+                        dimensions: mediaObject.dimensions,
+                        isThumbnail: mediaObject.isThumbnail,
+                    }
+                })());
+            })
+            processedMedia = await Promise.all(promises);
+        }
+
+        let processedCustomizations: Media[] = [];
+        if (customizations && Array.isArray(customizations) && customizations.length > 0) {
+            const promises: Promise<Media>[] = [];
+            customizations.forEach((customization: Media) => {
+                promises.push((async () => {
+                    const asset = await AssetsUtils.moveAssetToPermanent({
+                        url: customization.url,
+                    });
+                    return {
+                        key: asset.key,
+                        url: asset.url,
+                        dimensions: customization.dimensions,
+                        isThumbnail: customization.isThumbnail,
+                    }
+                })());
+            })
+            processedCustomizations = await Promise.all(promises);
+        }
+
         const currencySymbol = getSymbolFromCurrency(priceDetails?.currencyCode || '');
         const perLayerCurrencySymbol = getSymbolFromCurrency(perLayerPriceDetails?.currencyCode || '') || '₹';
         const variantProduct = await ProductService.createVariantProduct(productId, {
@@ -164,8 +280,8 @@ class ProductController {
                 currencyCode: priceDetails.currencyCode,
                 currencySymbol,
             } : undefined,
-            media,
-            customizations,
+            media: processedMedia,
+            customizations: processedCustomizations,
             specifications,
             perLayerPriceDetails: (perLayerCurrencySymbol && perLayerPriceDetails?.price && perLayerPriceDetails?.currencyCode) ? {
                 price: perLayerPriceDetails.price,
