@@ -68,6 +68,10 @@ class ProductController {
                     parentProductId: null,
                 },
             ],
+            inventory: {
+                $gt: 0,
+            },
+            isDeleted: false,
         }, sortQuery);
         res.status(200).json({
             products: result?.data,
