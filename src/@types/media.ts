@@ -9,4 +9,5 @@ export interface Media {
         height?: number | null;
     } | null;
     isThumbnail?: boolean | null;
+    isDeleted?: boolean | null;
 }

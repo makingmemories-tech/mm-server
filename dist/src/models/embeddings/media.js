@@ -10,4 +10,5 @@ exports.MediaSchema = new mongoose_1.Schema({
         height: Number,
     },
     isThumbnail: Boolean,
+    isDeleted: Boolean,
 });

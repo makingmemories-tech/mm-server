@@ -8,4 +8,5 @@ export const MediaSchema = new Schema({
         height: Number,
     },
     isThumbnail: Boolean,
+    isDeleted: Boolean,
 });

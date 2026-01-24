@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = require("mongoose");
 const products_1 = __importDefault(require("../../models/products"));
 const products_2 = require("../../constants/products");
+const common_1 = require("../../utils/common");
 class ProductService {
     async createProduct(title, description, categoryId, type, media, customizations, priceDetails, specifications, inventory, isFeatured, taxValue, perLayerPriceDetails) {
         return await (new products_1.default({
@@ -82,15 +83,27 @@ class ProductService {
                 taxValue: options.taxValue,
             };
         if (options.removeMedia)
-            product.media = product.media?.filter((media) => !options.removeMedia?.includes(String(media._id))) || [];
+            product.media = product.media?.map((media) => {
+                if (options.removeMedia?.includes(String(media._id))) {
+                    media.isDeleted = true;
+                }
+                return media;
+            }) || [];
         if (options.addMedia)
             product.media = [...(product.media || []), ...(options.addMedia || [])];
         if (options.removeCustomizations)
-            product.customizations = product.customizations?.filter((customization) => !options.removeCustomizations?.includes(String(customization._id))) || [];
+            product.customizations = product.customizations?.map((customization) => {
+                if (options.removeCustomizations?.includes(String(customization._id))) {
+                    customization.isDeleted = true;
+                }
+                return customization;
+            }) || [];
         if (options.addCustomizations)
             product.customizations = [...(product.customizations || []), ...(options.addCustomizations || [])];
         if (options.specifications)
             product.specifications = options.specifications;
+        product.media = (0, common_1.moveDeletedToBack)(product.media);
+        product.customizations = (0, common_1.moveDeletedToBack)(product.customizations);
         await product.save();
         // return await Products.updateOne({ _id: productId }, [
         //     {
@@ -119,7 +132,7 @@ class ProductService {
         // ]);
     }
     async getProducts(skip = 0, limit = 15) {
-        return await products_1.default.find({
+        const products = await products_1.default.find({
             $or: [
                 {
                     parentProductId: {
@@ -141,6 +154,11 @@ class ProductService {
             createdAt: 1,
             updatedAt: 1,
         }).skip(skip).limit(limit).lean();
+        return products.map((product) => ({
+            ...product,
+            media: product.media?.filter((media) => !media.isDeleted) || [],
+            customizations: product.customizations?.filter((customization) => !customization.isDeleted) || [],
+        })) || [];
     }
     async getPaginatedProducts(page = 1, limit = 10, filterQuery, sortQuery) {
         const response = await products_1.default.paginate(filterQuery, {
@@ -197,8 +215,16 @@ class ProductService {
             tax: 1,
         }).lean() : [];
         return {
-            product,
-            variants,
+            product: {
+                ...product,
+                media: product?.media?.filter((media) => !media.isDeleted) || [],
+                customizations: product?.customizations?.filter((customization) => !customization.isDeleted) || [],
+            },
+            variants: variants.map((variant) => ({
+                ...variant,
+                media: variant.media?.filter((media) => !media.isDeleted) || [],
+                customizations: variant.customizations?.filter((customization) => !customization.isDeleted) || [],
+            })) || [],
         };
     }
     async getFeaturedProducts() {
@@ -280,7 +306,11 @@ class ProductService {
             createdAt: 1,
             updatedAt: 1,
         }).lean();
-        return products;
+        return products.map((product) => ({
+            ...product,
+            media: product.media?.filter((media) => !media.isDeleted) || [],
+            customizations: product.customizations?.filter((customization) => !customization.isDeleted) || [],
+        })) || [];
     }
     async getCompleteProductDetails(productId, includeVariants = true) {
         const product = await products_1.default.findOne({ _id: productId }).lean();
@@ -290,8 +320,16 @@ class ProductService {
             parentProductId: productId,
         }).lean() : [];
         return {
-            product,
-            variants,
+            product: {
+                ...product,
+                media: product?.media?.filter((media) => !media.isDeleted) || [],
+                customizations: product?.customizations?.filter((customization) => !customization.isDeleted) || [],
+            },
+            variants: variants.map((variant) => ({
+                ...variant,
+                media: variant.media?.filter((media) => !media.isDeleted) || [],
+                customizations: variant.customizations?.filter((customization) => !customization.isDeleted) || [],
+            })) || [],
         };
     }
 }

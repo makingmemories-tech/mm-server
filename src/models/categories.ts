@@ -1,8 +1,16 @@
 import { model, Schema } from "mongoose";
 import { MODELS } from "../constants/models";
 import { MediaSchema } from "./embeddings/media";
+import { Media } from "../@types/media";
 
-const schema = new Schema({
+interface ICategory {
+    name: string;
+    description: string;
+    media: Media[];
+    isDeleted: boolean;
+}
+
+const schema = new Schema<ICategory>({
     name: {
         type: String,
         required: true,
