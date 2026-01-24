@@ -19,4 +19,5 @@ exports.MODELS = {
     TESTIMONIALS: 'testimonials',
     DESIGNS: 'designs',
     USER_MEDIA: 'user_media',
+    FONTS: 'fonts',
 };

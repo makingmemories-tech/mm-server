@@ -13,6 +13,7 @@ import TestimonialRoutes from './testimonial';
 import DesignRoutes from './design';
 import AssetsRoutes from './assets';
 import UserMediaRoutes from './user_media';
+import FontsRoutes from './fonts';
 
 const router = Router();
 
@@ -31,6 +32,7 @@ router.use('/api/v1/web',
     DesignRoutes,
     AssetsRoutes,
     UserMediaRoutes,
+    FontsRoutes,
 );
 
 export default router;

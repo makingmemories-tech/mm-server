@@ -6,6 +6,7 @@ import { PricingSchema } from './embeddings/pricing';
 import mongoosePaginate from 'mongoose-paginate-v2';
 import { Media } from '../@types/media';
 import { Pricing } from '../@types/pricing';
+import { TaxSchema } from './embeddings/tax';
 
 interface ISpecification {
     name: string;
@@ -117,14 +118,8 @@ const schema = new Schema({
         default: 0,
     },
     tax: {
-        taxType: {
-            type: String,
-            enum: Object.values(TAX_TYPE),
-        },
-        taxValue: {
-            type: Number,
-            default: 0,
-        },
+        type: TaxSchema,
+        default: undefined,
     },
     isDeleted: {
         type: Boolean,

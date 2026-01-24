@@ -9,6 +9,7 @@ const products_1 = require("../constants/products");
 const media_1 = require("./embeddings/media");
 const pricing_1 = require("./embeddings/pricing");
 const mongoose_paginate_v2_1 = __importDefault(require("mongoose-paginate-v2"));
+const tax_1 = require("./embeddings/tax");
 const myCustomLabels = {
     totalDocs: 'itemCount',
     docs: 'data',
@@ -90,14 +91,8 @@ const schema = new mongoose_1.Schema({
         default: 0,
     },
     tax: {
-        taxType: {
-            type: String,
-            enum: Object.values(products_1.TAX_TYPE),
-        },
-        taxValue: {
-            type: Number,
-            default: 0,
-        },
+        type: tax_1.TaxSchema,
+        default: undefined,
     },
     isDeleted: {
         type: Boolean,
