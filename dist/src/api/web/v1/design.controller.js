@@ -38,18 +38,25 @@ class DesignController {
     }
     async getDesign(req, res) {
         const userId = req.user?._id;
+        const isAdmin = req.user?.isAdmin;
         if (!userId || !mongoose_1.Types.ObjectId.isValid(userId)) {
             return res.status(401).json({
                 message: 'Unauthorized',
             });
         }
         const { productId } = req.params || {};
+        const { designId } = req.query || {};
         if (!productId || !mongoose_1.Types.ObjectId.isValid(productId)) {
             return res.status(400).json({
                 message: 'Invalid product ID',
             });
         }
-        const design = await design_2.default.getDesignByProductIdAndUserId(productId, userId);
+        if (designId && (typeof designId !== 'string' || !mongoose_1.Types.ObjectId.isValid(designId))) {
+            return res.status(400).json({
+                message: 'Invalid design ID',
+            });
+        }
+        const design = await design_2.default.getDesignByProductIdAndUserId(productId, userId, designId, isAdmin);
         res.status(200).json({
             data: design || {},
         });

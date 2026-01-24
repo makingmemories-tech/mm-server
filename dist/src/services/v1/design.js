@@ -38,12 +38,17 @@ class DesignService {
             upsert: true,
         });
     }
-    async getDesignByProductIdAndUserId(productId, userId) {
+    async getDesignByProductIdAndUserId(productId, userId, designId, isAdmin = false) {
         return await designs_1.default.findOne({
+            ...(designId ? { _id: designId } : {}),
             productId,
-            userId,
-            isLocked: false,
-            isDeleted: false,
+            ...(isAdmin ? ({}) : {
+                userId,
+            }),
+            ...((isAdmin || designId) ? ({}) : {
+                isLocked: false,
+                isDeleted: false,
+            }),
         }, {
             productId: 1,
             layers: 1,
