@@ -13,10 +13,17 @@ class PaymentGatewayWebhook {
             const event = payload.event;
     
             switch (event) {
+                case 'payment.captured':
                 case 'order.paid': {
-                    const orderId = payload?.payload?.order?.entity?.id;
-                    const status = payload?.payload?.order?.entity?.status;
-                    const paymentId = payload?.payload?.payment?.entity?.id;
+                    let orderId = payload?.payload?.order?.entity?.id;
+                    let status = payload?.payload?.order?.entity?.status;
+                    let paymentId = payload?.payload?.payment?.entity?.id;
+
+                    if (event === 'payment.captured') {
+                        orderId = payload?.payload?.payment?.entity?.order_id;
+                        paymentId = payload?.payload?.payment?.entity?.id;
+                        status = 'paid';
+                    }
 
                     if (paymentId && orderId) {
                         if (status === 'paid') {
