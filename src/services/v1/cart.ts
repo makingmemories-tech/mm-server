@@ -41,6 +41,7 @@ class CartService {
             _id: 1,
             categoryId: 1,
             priceDetails: 1,
+            perLayerPriceDetails: 1,
             ...(includeProductInventory ? {
                 inventory: 1,
             } : {}),
@@ -52,6 +53,7 @@ class CartService {
             thumbnails: {
                 $slice: 1,
             },
+            layers: 1,
         }).lean();
 
         return cartItems.map((item) => {
@@ -71,9 +73,14 @@ class CartService {
                     categoryId: productData?.categoryId,
                     priceDetails: productData?.priceDetails,
                     inventory: productData?.inventory,
+                    perLayerPriceDetails: productData?.perLayerPriceDetails,
                     tax: productData?.tax,
                 },
-                designData,
+                designData: {
+                    _id: designData?._id,
+                    thumbnails: designData?.thumbnails || [],
+                    layersCount: designData?.layers?.length ?? 0,
+                },
             };
         });
     }
@@ -116,6 +123,7 @@ class CartService {
         }).populate('productId', {
             _id: 1,
             priceDetails: 1,
+            perLayerPriceDetails: 1,
             ...((includeProductInventory || includeProductDetails) ? {
                 inventory: 1,
             } : {}),
@@ -147,6 +155,7 @@ class CartService {
                     _id: productData?._id,
                     priceDetails: productData?.priceDetails,
                     inventory: productData?.inventory,
+                    perLayerPriceDetails: productData?.perLayerPriceDetails,
                     ...(includeProductDetails ? {
                         title: productData?.title,
                         description: productData?.description,
