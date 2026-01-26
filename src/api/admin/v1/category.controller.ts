@@ -84,12 +84,18 @@ class CategoryController {
         let {
             limit = 15,
             page = 1,
+            search = '',
         } = req.query || {};
 
         const skip = (Number(page) - 1) * Number(limit);
         if (Number(limit) > 50) limit = 50;
+        if (search && typeof search !== 'string') {
+            return res.status(400).json({
+                message: 'Invalid search',
+            });
+        }
 
-        const response = await CategoryService.getCategories(skip, Number(limit) + 1);
+        const response = await CategoryService.getCategories(skip, Number(limit) + 1, search);
         const hasMore = response.length > Number(limit);
         
         res.status(200).json({

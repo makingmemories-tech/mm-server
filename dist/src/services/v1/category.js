@@ -33,11 +33,12 @@ class CategoryService {
         categoryData.media = (0, common_1.moveDeletedToBack)(categoryData.media);
         await categoryData.save();
     }
-    async getCategories(skip = 0, limit = 15) {
+    async getCategories(skip = 0, limit = 15, search) {
         const categories = await categories_1.default.find({}).skip(skip).limit(limit).lean();
         return categories.map((category) => ({
             ...category,
             media: category.media.filter((media) => !media.isDeleted),
+            ...(search ? { name: { $regex: search, $options: 'i' } } : {}),
         })) || [];
     }
 }

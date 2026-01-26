@@ -7,7 +7,12 @@ const order_1 = __importDefault(require("../../../services/v1/order"));
 const mongoose_1 = require("mongoose");
 class OrderController {
     async getOrders(req, res) {
-        const { page = 1, limit = 10 } = req.query || {};
+        const { page = 1, limit = 10, userId } = req.query || {};
+        if (userId && (typeof userId !== 'string' || !mongoose_1.Types.ObjectId.isValid(userId))) {
+            return res.status(400).json({
+                message: 'Invalid user ID',
+            });
+        }
         const pageNumber = Number(page);
         const limitNumber = Number(limit);
         if (isNaN(pageNumber) || isNaN(limitNumber)) {
@@ -15,7 +20,7 @@ class OrderController {
                 message: 'Invalid page or limit',
             });
         }
-        const response = await order_1.default.getAllOrders(pageNumber, limitNumber);
+        const response = await order_1.default.getAllOrders(pageNumber, limitNumber, userId);
         res.status(200).json({
             message: 'Orders fetched successfully',
             data: response?.data,

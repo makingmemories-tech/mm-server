@@ -4,7 +4,12 @@ import { Types } from "mongoose";
 
 class OrderController {
     async getOrders(req: Request, res: Response) {
-        const { page = 1, limit = 10 } = req.query || {};
+        const { page = 1, limit = 10, userId } = req.query || {};
+        if (userId && (typeof userId !== 'string' || !Types.ObjectId.isValid(userId))) {
+            return res.status(400).json({
+                message: 'Invalid user ID',
+            });
+        }
         const pageNumber = Number(page);
         const limitNumber = Number(limit);
         if (isNaN(pageNumber) || isNaN(limitNumber)) {
@@ -12,7 +17,7 @@ class OrderController {
                 message: 'Invalid page or limit',
             });
         }
-        const response = await OrderService.getAllOrders(pageNumber, limitNumber);
+        const response = await OrderService.getAllOrders(pageNumber, limitNumber, userId);
 
         res.status(200).json({
             message: 'Orders fetched successfully',

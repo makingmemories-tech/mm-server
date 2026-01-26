@@ -103,7 +103,7 @@ class CouponController {
     }
 
     async getPromoCodes(req: Request, res: Response) {
-        const { page = 1, limit = 10, dbCouponId } = req.query || {};
+        const { page = 1, limit = 10, dbCouponId, search = '' } = req.query || {};
         const pageNumber = Number(page);
         const limitNumber = Number(limit);
         if (isNaN(pageNumber) || isNaN(limitNumber)) {
@@ -121,8 +121,13 @@ class CouponController {
                 message: 'Invalid coupon ID',
             });
         }
+        if (search && typeof search !== 'string') {
+            return res.status(400).json({
+                message: 'Invalid search',
+            });
+        }
         const skip = (pageNumber - 1) * limitNumber;
-        const response = await PromoCodeService.getPromoCodes(skip, limitNumber, dbCouponId);
+        const response = await PromoCodeService.getPromoCodes(skip, limitNumber, dbCouponId, search);
         res.status(200).json({
             message: 'Promo codes fetched successfully',
             data: response?.data,

@@ -42,8 +42,10 @@ class OrderService {
     async getOrderById(orderId) {
         return await order_1.default.findById(orderId).lean();
     }
-    async getAllOrders(page, limit) {
-        return await order_1.default.paginate({}, {
+    async getAllOrders(page, limit, userId) {
+        return await order_1.default.paginate({
+            ...(userId ? { userId } : {}),
+        }, {
             page,
             limit,
             lean: true,

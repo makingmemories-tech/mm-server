@@ -71,10 +71,13 @@ class PromoCodeService {
         return await PromoCodes.updateOne({ _id: dbPromoCodeId }, { $set: updateData });
     }
 
-    async getPromoCodes(skip = 0, limit = 10, dbCouponId?: string) {
-        const query: { couponId?: string } = {};
+    async getPromoCodes(skip = 0, limit = 10, dbCouponId?: string, search?: string) {
+        const query: { couponId?: string, code?: { $regex: string, $options: string } } = {};
         if (dbCouponId) {
             query.couponId = dbCouponId;
+        }
+        if (search) {
+            query.code = { $regex: search, $options: 'i' };
         }
         return await PromoCodes.paginate(query, {
             skip,

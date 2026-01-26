@@ -146,7 +146,7 @@ class ProductService {
         // ]);
     }
 
-    async getProducts(skip = 0, limit = 15) {
+    async getProducts(skip = 0, limit = 15, categoryId?: string, search?: string) {
         const products = await Products.find({
             $or: [
                 {
@@ -158,6 +158,8 @@ class ProductService {
                     parentProductId: null,
                 },
             ],
+            ...(categoryId ? { categoryId } : {}),
+            ...(search ? { title: { $regex: search, $options: 'i' } } : {}),
         }, {
             title: 1,
             categoryId: 1,

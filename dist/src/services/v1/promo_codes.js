@@ -69,10 +69,13 @@ class PromoCodeService {
         }
         return await promo_codes_1.default.updateOne({ _id: dbPromoCodeId }, { $set: updateData });
     }
-    async getPromoCodes(skip = 0, limit = 10, dbCouponId) {
+    async getPromoCodes(skip = 0, limit = 10, dbCouponId, search) {
         const query = {};
         if (dbCouponId) {
             query.couponId = dbCouponId;
+        }
+        if (search) {
+            query.code = { $regex: search, $options: 'i' };
         }
         return await promo_codes_1.default.paginate(query, {
             skip,

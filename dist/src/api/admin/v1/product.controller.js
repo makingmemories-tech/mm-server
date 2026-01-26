@@ -228,11 +228,21 @@ class ProductController {
         });
     }
     async getProducts(req, res) {
-        let { limit = 15, page = 1, } = req.query || {};
+        let { limit = 15, page = 1, categoryId, search, } = req.query || {};
         const skip = (Number(page) - 1) * Number(limit);
         if (Number(limit) > 50)
             limit = 50;
-        const response = await product_1.default.getProducts(skip, Number(limit) + 1);
+        if (categoryId && (typeof categoryId !== 'string' || !mongoose_1.Types.ObjectId.isValid(categoryId))) {
+            return res.status(400).json({
+                message: 'Invalid category ID',
+            });
+        }
+        if (search && typeof search !== 'string') {
+            return res.status(400).json({
+                message: 'Invalid search',
+            });
+        }
+        const response = await product_1.default.getProducts(skip, Number(limit) + 1, categoryId, search);
         const hasMore = response.length > Number(limit);
         res.status(200).json({
             data: response.slice(0, Number(limit)),

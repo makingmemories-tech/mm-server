@@ -32,11 +32,12 @@ class CategoryService {
         await categoryData.save();
     }
 
-    async getCategories(skip = 0, limit = 15) {
+    async getCategories(skip = 0, limit = 15, search?: string) {
         const categories = await Categories.find({}).skip(skip).limit(limit).lean();
         return categories.map((category) => ({
             ...category,
             media: category.media.filter((media) => !media.isDeleted),
+            ...(search ? { name: { $regex: search, $options: 'i' } } : {}),
         })) || [];
     }
 }
