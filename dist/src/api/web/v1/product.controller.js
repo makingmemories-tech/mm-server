@@ -9,7 +9,7 @@ const attribute_1 = __importDefault(require("../../../services/v1/attribute"));
 class ProductController {
     async getProducts(req, res) {
         const { page = 1, limit = 10 } = req.query || {};
-        const { categories, priceRange, sortBy, } = req.body || {};
+        const { categories, priceRange, sortBy, search, } = req.body || {};
         const configData = await config_1.default.getProductListingConfigForProcessing();
         if (!configData) {
             return res.status(404).json({
@@ -72,6 +72,7 @@ class ProductController {
                 $gt: 0,
             },
             isDeleted: false,
+            ...(search ? { title: { $regex: search, $options: 'i' } } : {}),
         }, sortQuery);
         res.status(200).json({
             products: result?.data,

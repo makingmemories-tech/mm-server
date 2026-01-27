@@ -10,6 +10,7 @@ class ProductController {
             categories,
             priceRange,
             sortBy,
+            search,
         } = req.body || {};
 
         const configData = await ConfigService.getProductListingConfigForProcessing();
@@ -76,6 +77,7 @@ class ProductController {
                 $gt: 0,
             },
             isDeleted: false,
+            ...(search ? { title: { $regex: search, $options: 'i' } } : {}),
         }, sortQuery);
         res.status(200).json({
             products: result?.data,
