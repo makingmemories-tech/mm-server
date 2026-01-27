@@ -110,8 +110,9 @@ class CouponService {
         });
     }
 
-    async getCoupons(skip = 0, limit = 10) {
-        return await Coupons.paginate({}, {
+    async getCoupons(skip = 0, limit = 10, dbCouponId?: string) {
+        const filterQuery = dbCouponId ? { _id: dbCouponId } : {};
+        return await Coupons.paginate(filterQuery, {
             skip,
             limit,
             lean: true,

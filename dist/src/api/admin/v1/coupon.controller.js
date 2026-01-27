@@ -76,7 +76,7 @@ class CouponController {
         });
     }
     async getCoupons(req, res) {
-        const { page = 1, limit = 10 } = req.query || {};
+        const { page = 1, limit = 10, dbCouponId } = req.query || {};
         const pageNumber = Number(page);
         const limitNumber = Number(limit);
         if (isNaN(pageNumber) || isNaN(limitNumber)) {
@@ -84,8 +84,18 @@ class CouponController {
                 message: 'Invalid page or limit',
             });
         }
+        if (dbCouponId && typeof dbCouponId !== 'string') {
+            return res.status(400).json({
+                message: 'Invalid coupon ID',
+            });
+        }
+        if (dbCouponId && !mongoose_1.Types.ObjectId.isValid(dbCouponId)) {
+            return res.status(400).json({
+                message: 'Invalid coupon ID',
+            });
+        }
         const skip = (pageNumber - 1) * limitNumber;
-        const response = await coupon_2.default.getCoupons(skip, limitNumber);
+        const response = await coupon_2.default.getCoupons(skip, limitNumber, dbCouponId);
         res.status(200).json({
             message: 'Coupons fetched successfully',
             data: response?.data,

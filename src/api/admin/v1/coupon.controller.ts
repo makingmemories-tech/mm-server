@@ -85,7 +85,7 @@ class CouponController {
     }
 
     async getCoupons(req: Request, res: Response) {
-        const { page = 1, limit = 10 } = req.query || {};
+        const { page = 1, limit = 10, dbCouponId } = req.query || {};
         const pageNumber = Number(page);
         const limitNumber = Number(limit);
         if (isNaN(pageNumber) || isNaN(limitNumber)) {
@@ -93,8 +93,18 @@ class CouponController {
                 message: 'Invalid page or limit',
             });
         }
+        if (dbCouponId && typeof dbCouponId !== 'string') {
+            return res.status(400).json({
+                message: 'Invalid coupon ID',
+            });
+        }
+        if (dbCouponId && !Types.ObjectId.isValid(dbCouponId)) {
+            return res.status(400).json({
+                message: 'Invalid coupon ID',
+            });
+        }
         const skip = (pageNumber - 1) * limitNumber;
-        const response = await CouponService.getCoupons(skip, limitNumber);
+        const response = await CouponService.getCoupons(skip, limitNumber, dbCouponId);
         res.status(200).json({
             message: 'Coupons fetched successfully',
             data: response?.data,
