@@ -45,7 +45,7 @@ class DesignService {
             ...((isAdmin && designId) ? ({}) : {
                 userId,
             }),
-            ...((isAdmin || designId) ? ({}) : {
+            ...((isAdmin && designId) ? ({}) : {
                 isLocked: false,
                 isDeleted: false,
             }),
