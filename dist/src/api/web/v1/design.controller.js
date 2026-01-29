@@ -6,6 +6,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = require("mongoose");
 const design_1 = require("./validations/design");
 const design_2 = __importDefault(require("../../../services/v1/design"));
+const assets_1 = __importDefault(require("../../../utils/assets"));
+const cloudinary_1 = __importDefault(require("../../../services/v1/cloudinary"));
 class DesignController {
     async createOrUpdateDesign(req, res) {
         const userId = req.user?._id;
@@ -28,6 +30,37 @@ class DesignController {
         }
         const { layers, thumbnails } = validate.data;
         const layersArray = layers ? JSON.parse(layers) : [];
+        const design = (await design_2.default.getDesignByProductIdAndUserId(productId, userId))?.layers || [];
+        const newImageLayers = layersArray.filter((layer) => !design.some(d => d.id === layer.id) && layer.type === 'image');
+        const removedImageLayers = design.filter((layer) => !layersArray.some((d) => d.id === layer.id) && layer.type === 'image');
+        const newImagesPromises = [];
+        newImageLayers.forEach((layer) => {
+            newImagesPromises.push((async () => {
+                const asset = await assets_1.default.moveAssetToPermanent({
+                    url: layer.src,
+                });
+                const imageLayer = layersArray.find((l) => l.id === layer.id);
+                if (imageLayer) {
+                    imageLayer.src = asset.url;
+                    imageLayer.key = asset.key;
+                }
+            })());
+        });
+        const removedImagesPromises = [];
+        removedImageLayers.forEach((layer) => {
+            if (layer.key) {
+                removedImagesPromises.push((async () => {
+                    await cloudinary_1.default.deleteImage(layer.key);
+                })());
+            }
+        });
+        layersArray.forEach((layer) => {
+            const designLayer = design.find((d) => d.id === layer.id);
+            if (designLayer) {
+                layer.key = designLayer.key;
+            }
+        });
+        await Promise.all(newImagesPromises.concat(removedImagesPromises));
         await design_2.default.createOrUpdateDesignByProductIdAndUserId(productId, userId, {
             layers: layersArray,
             ...((thumbnails && Array.isArray(thumbnails) && thumbnails.length > 0) ? { thumbnails } : {}),
