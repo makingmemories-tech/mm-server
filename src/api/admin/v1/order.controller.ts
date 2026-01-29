@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import OrderService from "../../../services/v1/order";
+import CartService from "../../../services/v1/cart";
 import { Types } from "mongoose";
 
 class OrderController {
@@ -23,6 +24,38 @@ class OrderController {
             message: 'Orders fetched successfully',
             data: response?.data,
             pagination: response?.paginator,
+        });
+    }
+
+    async getOrderDetails(req: Request, res: Response) {
+        const { orderId } = req.params;
+        if (!orderId || !Types.ObjectId.isValid(orderId)) {
+            return res.status(400).json({
+                message: 'Invalid order ID',
+            });
+        }
+
+        const order = await OrderService.getOrderDetailsById(orderId);
+        if (!order) {
+            return res.status(404).json({
+                message: 'Order not found',
+            });
+        }
+
+        const cartItems = await CartService.getCartByPaymentIdAndUserId(
+            order.paymentId,
+            order.userId,
+            false,
+            true,
+            true
+        );
+
+        res.status(200).json({
+            message: 'Order details fetched successfully',
+            data: {
+                ...order,
+                cartItems,
+            },
         });
     }
 

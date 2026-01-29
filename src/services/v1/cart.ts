@@ -112,7 +112,7 @@ class CartService {
         });
     }
 
-    async getCartByPaymentIdAndUserId(paymentId: string, userId: string, includeProductInventory = false, includeProductDetails = false) {
+    async getCartByPaymentIdAndUserId(paymentId: string, userId: string, includeProductInventory = false, includeProductDetails = false, includeDesignLayers = false) {
         const cartItems = await Cart.find({ paymentId, userId }, {
             userId: 1,
             productId: 1,
@@ -138,41 +138,59 @@ class CartService {
                 parentProductId: 1,
                 groupingAttributes: 1,
             } : {}),
+        }).populate('designId', {
+            _id: 1,
+            thumbnails: 1,
+            ...(includeDesignLayers ? {
+                layers: 1,
+            } : {}),
         }).lean();
 
         const parentProductIds = cartItems.map((item) => (item?.productId as unknown as Partial<IProduct>)?.parentProductId).filter((id) => id !== null && id !== undefined);
         const productDetails = (parentProductIds.length > 0 && includeProductDetails) ? await ProductService.getProductsByIds(parentProductIds) : [];
 
         return cartItems.map((item) => {
-            const {
-                productId,
-                ...restItem
-            } = item;
-            const productData = (productId as unknown) as Partial<IProduct> & { _id?: string };
+            const { productId, designId, ...restItem } = item
+            const product = productId as unknown as Partial<IProduct> & { _id?: any }
+            const design = designId as unknown as Partial<IDesign> & { _id?: any }
+            const productIdStr = String(product?._id || '')
+            
             return {
                 ...restItem,
+                productId: productIdStr,
+                designId: design?._id ? String(design._id) : undefined,
                 productData: {
-                    _id: productData?._id,
-                    priceDetails: productData?.priceDetails,
-                    inventory: productData?.inventory,
-                    perLayerPriceDetails: productData?.perLayerPriceDetails,
-                    ...(includeProductDetails ? {
-                        title: productData?.title,
-                        description: productData?.description,
-                        categoryId: productData?.categoryId,
-                        type: productData?.type,
-                        media: productData?.media,
-                        customizations: productData?.customizations,
-                        specifications: productData?.specifications,
-                        parentProductId: productData?.parentProductId,
-                        groupingAttributes: productData?.groupingAttributes,
-                    } : {}),
-                    ...(includeProductDetails && productDetails.length > 0 ? {
-                        productDetails: productDetails.find((product) => String(product?._id) === String(productData?._id)),
-                    } : {}),
+                    _id: product?._id,
+                    priceDetails: product?.priceDetails,
+                    inventory: product?.inventory,
+                    perLayerPriceDetails: product?.perLayerPriceDetails,
+                    ...(includeProductDetails && {
+                        title: product?.title,
+                        description: product?.description,
+                        categoryId: product?.categoryId,
+                        type: product?.type,
+                        media: product?.media,
+                        customizations: product?.customizations,
+                        specifications: product?.specifications,
+                        parentProductId: product?.parentProductId,
+                        groupingAttributes: product?.groupingAttributes,
+                    }),
+                    ...(includeProductDetails && productDetails.length > 0 && {
+                        productDetails: productDetails.find(p => String(p?._id) === productIdStr),
+                    }),
                 },
-            };
-        });
+                ...(design && {
+                    designData: {
+                        _id: design._id,
+                        thumbnails: design.thumbnails || [],
+                        ...(includeDesignLayers 
+                            ? { layers: design.layers || [] }
+                            : { layersCount: design.layers?.length ?? 0 }
+                        ),
+                    },
+                }),
+            }
+        })
     }
 
     async getCartItemById(cartItemId: string) {

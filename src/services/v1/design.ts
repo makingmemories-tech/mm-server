@@ -42,7 +42,7 @@ class DesignService {
         return await Designs.findOne({
             ...(designId ? { _id: designId } : {}),
             productId,
-            ...(isAdmin ? ({}) : {
+            ...((isAdmin && designId) ? ({}) : {
                 userId,
             }),
             ...((isAdmin || designId) ? ({}) : {

@@ -4,6 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const order_1 = __importDefault(require("../../../services/v1/order"));
+const cart_1 = __importDefault(require("../../../services/v1/cart"));
 const mongoose_1 = require("mongoose");
 class OrderController {
     async getOrders(req, res) {
@@ -25,6 +26,28 @@ class OrderController {
             message: 'Orders fetched successfully',
             data: response?.data,
             pagination: response?.paginator,
+        });
+    }
+    async getOrderDetails(req, res) {
+        const { orderId } = req.params;
+        if (!orderId || !mongoose_1.Types.ObjectId.isValid(orderId)) {
+            return res.status(400).json({
+                message: 'Invalid order ID',
+            });
+        }
+        const order = await order_1.default.getOrderDetailsById(orderId);
+        if (!order) {
+            return res.status(404).json({
+                message: 'Order not found',
+            });
+        }
+        const cartItems = await cart_1.default.getCartByPaymentIdAndUserId(order.paymentId, order.userId, false, true, true);
+        res.status(200).json({
+            message: 'Order details fetched successfully',
+            data: {
+                ...order,
+                cartItems,
+            },
         });
     }
     async updateShippingLink(req, res) {

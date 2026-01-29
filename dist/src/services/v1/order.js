@@ -73,5 +73,12 @@ class OrderService {
             },
         });
     }
+    async getOrderDetailsById(orderId) {
+        const order = await order_1.default.findById(orderId).lean();
+        if (!order) {
+            return null;
+        }
+        return order;
+    }
 }
 exports.default = new OrderService();
