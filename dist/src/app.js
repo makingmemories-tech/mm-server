@@ -16,7 +16,8 @@ app.use((0, cors_1.default)({
         'https://www.makingmemorieslive.com',
         'https://makingmemorieslive.com',
         'http://localhost:5173',
-        'https://mm-admin-panel-one.vercel.app'
+        'https://mm-admin-panel-one.vercel.app',
+        'https://mm-client.tripat3k2.workers.dev'
     ],
     credentials: true,
 }));
