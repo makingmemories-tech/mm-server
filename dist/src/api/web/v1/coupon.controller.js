@@ -31,7 +31,14 @@ class CouponController {
             });
         }
         const { coupon, cartItems } = couponData;
-        const totalPrice = cartItems?.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price ?? 0) * (item?.quantity ?? 0)), 0) ?? 0;
+        const totalPrice = cartItems?.reduce((acc, item) => {
+            const price = item?.productData?.priceDetails?.price || 0;
+            const tax = item?.productData?.tax?.taxValue || 0;
+            const perLayerPrice = item?.productData?.perLayerPriceDetails?.price || 0;
+            const totalPerLayerPrice = perLayerPrice * (item?.designData?.layersCount || 0);
+            const totalPrice = price + (price * (tax / 100)) + totalPerLayerPrice;
+            return acc + (totalPrice * (item?.quantity || 0));
+        }, 0) || 0;
         const discountedPrice = totalPrice - coupon_1.default.calculateDiscount({
             discountType: coupon.discountType?.toString(),
             value: Number(coupon.value),

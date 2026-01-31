@@ -128,7 +128,7 @@ class PaymentGatewayController {
 
         // Starting the process after the validation
         const order = await RazorpayService.createOrder({
-            amount: totalAmount * 100,
+            amount: Math.ceil(totalAmount * 100),
             currency: 'INR',
             notes: {
                 userId,

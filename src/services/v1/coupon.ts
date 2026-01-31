@@ -71,9 +71,16 @@ class CouponService {
                 const orderCount = await order.countDocuments({ appliedCouponId: couponId, userId });
                 if (orderCount > 0) throw new Error('Coupon is not applicable to this user');
             }
-            const cartItemsData = (cartItems && cartItems.length > 0) ? cartItems : await CartService.getCart(userId);
+            const cartItemsData = (cartItems && cartItems.length > 0) ? cartItems : await CartService.getCart(userId, true, true);
             if (typeof coupon.minOrderValue === 'number' && coupon.minOrderValue > 0) {
-                const totalPrice = cartItemsData.reduce((acc, item) => acc + ((item?.productData?.priceDetails?.price ?? 0) * (item?.quantity ?? 0)), 0);
+                const totalPrice = cartItemsData?.reduce((acc, item) => {
+                    const price = item?.productData?.priceDetails?.price || 0;
+                    const tax = item?.productData?.tax?.taxValue || 0;
+                    const perLayerPrice = item?.productData?.perLayerPriceDetails?.price || 0;
+                    const totalPerLayerPrice = perLayerPrice * (item?.designData?.layersCount || 0);
+                    const totalPrice = price + (price * (tax / 100)) + totalPerLayerPrice;
+                    return acc + (totalPrice * (item?.quantity || 0));
+                }, 0);
                 if (totalPrice < coupon.minOrderValue) throw new Error('Total price of cart is less than the minimum order value');
             }
             if (coupon.applicableProducts && coupon.applicableProducts.length > 0) {
@@ -97,7 +104,7 @@ class CouponService {
 
     calculateDiscount(discount: Discount, totalAmount: number): number {
         let discountApplied = discount.discountType === COUPON_DISCOUNT_TYPE.PERCENTAGE ? (totalAmount * discount.value / 100) : discount.value;
-        if (typeof discount.maxDiscount === 'number' && discount.maxDiscount > 0)  discountApplied = Math.min(discountApplied, discount.maxDiscount);
+        if (typeof discount.maxDiscount === 'number') discountApplied = Math.min(discountApplied, discount.maxDiscount);
         return discountApplied;
     }
 
