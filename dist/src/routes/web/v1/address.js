@@ -11,4 +11,5 @@ router.post('/address', auth_1.validateAccessToken, address_controller_1.default
 router.put('/address/:addressId', auth_1.validateAccessToken, address_controller_1.default.updateAddress);
 router.patch('/address/:addressId/default', auth_1.validateAccessToken, address_controller_1.default.setDefaultAddress);
 router.get('/addresses', auth_1.validateAccessToken, address_controller_1.default.getAddresses);
+router.delete('/address/:addressId', auth_1.validateAccessToken, address_controller_1.default.deleteAddress);
 exports.default = router;

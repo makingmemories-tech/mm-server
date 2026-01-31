@@ -74,11 +74,11 @@ class OrderService {
         });
     }
     async getOrderDetailsById(orderId) {
-        const order = await order_1.default.findById(orderId).lean();
-        if (!order) {
-            return null;
-        }
+        const order = await order_1.default.findById(orderId).populate('addressId').lean();
         return order;
+    }
+    async validateAddressIdReference(addressId) {
+        return await order_1.default.exists({ addressId });
     }
 }
 exports.default = new OrderService();

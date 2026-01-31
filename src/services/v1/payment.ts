@@ -40,6 +40,10 @@ class PaymentService {
     async getPaymentByRazorpayOrderId(razorpayOrderId: string) {
         return await Payments.findOne({ razorpayOrderId });
     }
+
+    async validateAddressIdReference(addressId: string) {
+        return await Payments.exists({ addressId });
+    }
 }
 
 export default new PaymentService();

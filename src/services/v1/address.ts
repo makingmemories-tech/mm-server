@@ -21,7 +21,7 @@ class AddressService {
     }
 
     async updateAddress(userId: string, addressId: string, address: Partial<Address>) {
-        return await Addresses.updateOne({ userId, _id: addressId }, {
+        return await Addresses.updateOne({ userId, _id: addressId, isDeleted: { $ne: true } }, {
             $set: {
                 ...address,
             },
@@ -30,12 +30,12 @@ class AddressService {
 
     async setDefaultAddress(userId: string, addressId: string) {
         await Promise.all([
-            Addresses.updateOne({ userId, _id: addressId }, {
+            Addresses.updateOne({ userId, _id: addressId, isDeleted: { $ne: true } }, {
                 $set: {
                     isDefault: true,
                 },
             }),
-            Addresses.updateMany({ userId, _id: { $ne: addressId } }, {
+            Addresses.updateMany({ userId, _id: { $ne: addressId }, isDeleted: { $ne: true } }, {
                 $set: {
                     isDefault: false,
                 },
@@ -43,16 +43,32 @@ class AddressService {
         ]);
     }
 
-    async getAddresses(userId: string, skip: number, limit: number) {
-        return await Addresses.find({ userId }).skip(skip).limit(limit).lean();
+    async getAddresses(userId: string, skip: number, limit: number, fetchDefault: boolean = false) {
+        return await Addresses.find({
+            userId,
+            ...(fetchDefault ? { isDefault: true } : {}),
+            isDeleted: { $ne: true },
+        }).skip(fetchDefault ? 0 : skip).limit(fetchDefault ? 1 : limit).lean();
     }
 
     async validateDefaultAddress(userId: string) {
-        const defaultAddress = await Addresses.exists({ userId, isDefault: true }).lean();
+        const defaultAddress = await Addresses.exists({ userId, isDefault: true, isDeleted: { $ne: true } }).lean();
         if (!defaultAddress || !defaultAddress?._id) {
             throw new Error('Default address not found');
         }
         return defaultAddress?._id;
+    }
+
+    async softDeleteAddress(userId: string, addressId: string) {
+        return await Addresses.updateOne({ userId, _id: addressId, isDeleted: { $ne: true } }, {
+            $set: {
+                isDeleted: true,
+            },
+        });
+    }
+
+    async hardDeleteAddress(userId: string, addressId: string) {
+        return await Addresses.deleteOne({ userId, _id: addressId });
     }
 }
 

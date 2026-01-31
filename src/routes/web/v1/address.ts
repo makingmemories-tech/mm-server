@@ -8,5 +8,6 @@ router.post('/address', validateAccessToken, AddressController.addAddress);
 router.put('/address/:addressId', validateAccessToken, AddressController.updateAddress);
 router.patch('/address/:addressId/default', validateAccessToken, AddressController.setDefaultAddress);
 router.get('/addresses', validateAccessToken, AddressController.getAddresses);
+router.delete('/address/:addressId', validateAccessToken, AddressController.deleteAddress);
 
 export default router;

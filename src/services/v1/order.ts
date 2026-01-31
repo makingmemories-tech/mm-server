@@ -76,11 +76,12 @@ class OrderService {
     }
 
     async getOrderDetailsById(orderId: string) {
-        const order = await Orders.findById(orderId).lean();
-        if (!order) {
-            return null;
-        }
+        const order = await Orders.findById(orderId).populate('addressId').lean();
         return order;
+    }
+
+    async validateAddressIdReference(addressId: string) {
+        return await Orders.exists({ addressId });
     }
 }
 
